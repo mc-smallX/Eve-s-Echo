@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100" fill="none">
+  <defs>
+    <linearGradient id="bee-body" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#ff7f52"/>
+      <stop offset="0.55" stop-color="#dd3a28"/>
+      <stop offset="1" stop-color="#9c1b18"/>
+    </linearGradient>
+    <linearGradient id="bee-gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff2b8"/>
+      <stop offset="0.55" stop-color="#f2c15d"/>
+      <stop offset="1" stop-color="#bd7b2e"/>
+    </linearGradient>
+    <linearGradient id="bee-wing" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fffdf0"/>
+      <stop offset="1" stop-color="#f4dca2"/>
+    </linearGradient>
+    <clipPath id="bee-clip">
+      <rect x="32" y="34" width="36" height="46" rx="18"/>
+    </clipPath>
+  </defs>
+
+  <ellipse cx="50" cy="90" rx="28" ry="6" fill="#1a0e0c" opacity="0.18"/>
+
+  <!-- wings -->
+  <g stroke="#6f4220" stroke-width="2.5">
+    <ellipse cx="28" cy="45" rx="14" ry="8" transform="rotate(-30 28 45)" fill="url(#bee-wing)" opacity="0.94"/>
+    <ellipse cx="72" cy="45" rx="14" ry="8" transform="rotate(30 72 45)" fill="url(#bee-wing)" opacity="0.94"/>
+  </g>
+  <path d="M20 48 C23 42 29 39 35 41 M80 48 C77 42 71 39 65 41" fill="none" stroke="#fffdf2" stroke-width="1.8" stroke-linecap="round" opacity="0.8"/>
+
+  <!-- antennae with spark tips -->
+  <path d="M43 35 C39 29 35 25 32 22" stroke="#4a2515" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M57 35 C61 29 65 25 68 22" stroke="#4a2515" stroke-width="3.2" stroke-linecap="round"/>
+  <g>
+    <path d="M32 22 L28 16 M32 22 L24 23 M32 22 L33 15 M32 22 L37 19" stroke="#f2c15d" stroke-width="2.2" stroke-linecap="round"/>
+    <circle cx="32" cy="22" r="3" fill="#fff3bd" stroke="#c08734" stroke-width="1.4"/>
+    <circle cx="68" cy="22" r="3" fill="#fff3bd" stroke="#c08734" stroke-width="1.4"/>
+    <circle cx="74" cy="17" r="1.3" fill="#ffe08a"/>
+    <circle cx="25" cy="14" r="1.2" fill="#ffe08a"/>
+  </g>
+
+  <!-- body -->
+  <rect x="32" y="34" width="36" height="46" rx="18" fill="url(#bee-body)"/>
+  <g clip-path="url(#bee-clip)">
+    <!-- golden bee stripes -->
+    <path d="M28 48 Q50 43 72 48 L72 54 Q50 49 28 54 Z" fill="url(#bee-gold)"/>
+    <path d="M28 61 Q50 56 72 61 L72 67 Q50 62 28 67 Z" fill="url(#bee-gold)"/>
+    <path d="M28 74 Q50 69 72 74 L72 80 Q50 75 28 80 Z" fill="url(#bee-gold)"/>
+    <path d="M35 88 Q50 84 65 88 L65 91 L35 91 Z" fill="#f2c15d"/>
+    <!-- glossy highlight -->
+    <path d="M39 39 C40 36 45 35 49 36" fill="none" stroke="#ffd9b8" stroke-width="3.5" stroke-linecap="round" opacity="0.55"/>
+    <path d="M39 58 L39 78" stroke="#ffe2c2" stroke-width="3" stroke-linecap="round" opacity="0.25"/>
+  </g>
+  <rect x="32" y="34" width="36" height="46" rx="18" fill="none" stroke="#3a1412" stroke-width="4.5"/>
+
+  <!-- cute bee face -->
+  <g>
+    <circle cx="43" cy="42" r="2.3" fill="#2a1512"/>
+    <circle cx="57" cy="42" r="2.3" fill="#2a1512"/>
+    <circle cx="42" cy="41" r="0.8" fill="#ffffff"/>
+    <circle cx="56" cy="41" r="0.8" fill="#ffffff"/>
+    <path d="M45 46 Q50 50 55 46" fill="none" stroke="#3a1412" stroke-width="2.2" stroke-linecap="round"/>
+    <circle cx="40" cy="46" r="2.2" fill="#ffb18c" opacity="0.55"/>
+    <circle cx="60" cy="46" r="2.2" fill="#ffb18c" opacity="0.55"/>
+  </g>
+
+  <!-- little golden stinger -->
+  <path d="M50 79 L50 90" stroke="#3a1412" stroke-width="7" stroke-linecap="round"/>
+  <path d="M50 80 L50 89" stroke="url(#bee-gold)" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="50" cy="78" r="5" fill="url(#bee-gold)" stroke="#5a2e12" stroke-width="2"/>
+</svg>

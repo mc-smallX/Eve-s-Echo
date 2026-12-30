@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">
+  <defs>
+    <radialGradient id="g1" cx="30%" cy="25%" r="80%">
+      <stop offset="0" stop-color="#17352d"/>
+      <stop offset="0.55" stop-color="#0e211b"/>
+      <stop offset="1" stop-color="#07110e"/>
+    </radialGradient>
+    <radialGradient id="g2" cx="78%" cy="80%" r="70%">
+      <stop offset="0" stop-color="#2b4638" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#0a1713" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grass" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M5 27 C4 21 5 18 7 14 M9 27 C9 21 10 18 11 15 M15 28 C15 22 16 18 18 14 M22 27 C21 21 22 17 24 13" fill="none" stroke="#48725b" stroke-width="1.2" stroke-linecap="round" opacity=".28"/>
+      <path d="M27 10 C27 8 28 6 29 5 M7 7 C7 5 8 3 9 2" fill="none" stroke="#6b8f72" stroke-width="1" opacity=".2"/>
+    </pattern>
+    <pattern id="pebbles" width="48" height="48" patternUnits="userSpaceOnUse">
+      <ellipse cx="10" cy="11" rx="3.2" ry="1.9" fill="#52675a" opacity=".22"/>
+      <ellipse cx="35" cy="27" rx="2.4" ry="1.4" fill="#74836c" opacity=".2"/>
+      <ellipse cx="19" cy="39" rx="4.2" ry="1.7" fill="#3c5248" opacity=".24"/>
+      <ellipse cx="42" cy="8" rx="1.8" ry="1.2" fill="#9b9a78" opacity=".16"/>
+    </pattern>
+  </defs>
+  <rect width="192" height="192" fill="url(#g1)"/>
+  <rect width="192" height="192" fill="url(#g2)"/>
+  <rect width="192" height="192" fill="url(#grass)"/>
+  <rect width="192" height="192" fill="url(#pebbles)"/>
+  <path d="M0 162 C28 156 42 166 66 160 C84 155 102 168 128 161 C148 156 170 164 192 158 L192 192 L0 192 Z" fill="#07100d" opacity=".38"/>
+</svg>

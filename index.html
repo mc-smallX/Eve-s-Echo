@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0a1016">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="description" content="一响守岁 Eve's Echo：点空格放鞭炮，推开年兽，同级相撞变大；五格棋盘，七响一关，三盏灯。">
+  <meta property="og:title" content="一响守岁 · Eve's Echo">
+  <meta property="og:description" content="Eve's Echo — 点空格放鞭炮，推开年兽。五格棋盘，七响一关，三盏灯。">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/cover.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>一响守岁 · Eve's Echo</title>
+  <link rel="stylesheet" href="css/style.css?v=20261231">
+</head>
+<body data-screen="home">
+  <div class="rotate-hint" aria-hidden="true"><div><strong>请转回竖屏</strong><span>一响守岁 Eve's Echo 是单手竖屏游戏</span></div></div>
+
+  <header class="topbar" id="topbar">
+    <button type="button" class="brand" data-action="home" aria-label="一响守岁 Eve's Echo">
+      <span class="brand-seal">响</span>
+      <span class="brand-name">一响守岁</span>
+    </button>
+    <nav class="mainnav" id="mainnav" aria-label="主导航">
+      <button type="button" class="nav-btn" data-action="openLetter" data-nav="letter">读信</button>
+      <button type="button" class="nav-btn" data-action="openCodex" data-nav="codex">图鉴</button>
+      <button type="button" class="nav-btn" data-action="openSave" data-nav="save">存档</button>
+      <button type="button" class="nav-btn" data-action="openHelp" data-nav="help">规则</button>
+    </nav>
+    <div class="top-actions">
+      <button type="button" class="icon-btn" id="soundBtn" data-action="toggleSound" aria-label="声音">♪</button>
+    </div>
+  </header>
+
+  <main id="app">
+    <section id="screen-home" class="screen home-screen active"></section>
+    <section id="screen-game" class="screen game-screen"></section>
+    <section id="screen-letter" class="screen letter-screen"></section>
+    <section id="screen-codex" class="screen codex-screen"></section>
+    <section id="screen-end" class="screen end-screen"></section>
+  </main>
+
+  <div id="modalRoot" class="modal-root"></div>
+  <div id="toastRoot" class="toast-root" role="status" aria-live="polite"></div>
+  <div id="noticeRoot" class="notice-root" aria-live="polite"></div>
+
+  <script src="js/config.js?v=20261231"></script>
+  <script src="js/rng.js?v=20261231"></script>
+  <script src="js/crackers.js?v=20261231"></script>
+  <script src="js/charms.js?v=20261231"></script>
+  <script src="js/core.js?v=20261231"></script>
+  <script src="js/codex.js?v=20261231"></script>
+  <script src="js/save.js?v=20261231"></script>
+  <script src="js/share.js?v=20261231"></script>
+  <script src="js/letter.js?v=20261231"></script>
+  <script src="js/sound.js?v=20261231"></script>
+  <script src="js/fx.js?v=20261231"></script>
+  <script src="js/ui.js?v=20261231"></script>
+</body>
+</html>

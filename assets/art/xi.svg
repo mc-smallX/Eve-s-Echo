@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240" fill="none">
+  <defs>
+    <linearGradient id="xi-body" x1="0.15" y1="0" x2="0.85" y2="1">
+      <stop offset="0" stop-color="#5477b0"/>
+      <stop offset="0.5" stop-color="#304a78"/>
+      <stop offset="1" stop-color="#15213a"/>
+    </linearGradient>
+    <radialGradient id="xi-head" cx="0.34" cy="0.25" r="0.86">
+      <stop offset="0" stop-color="#5d84c0"/>
+      <stop offset="0.55" stop-color="#36548a"/>
+      <stop offset="1" stop-color="#1a2b4b"/>
+    </radialGradient>
+    <linearGradient id="xi-mane" x1="0.1" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#fbfdff"/>
+      <stop offset="0.55" stop-color="#cbd7ea"/>
+      <stop offset="1" stop-color="#93a5c2"/>
+    </linearGradient>
+    <linearGradient id="xi-silver" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.55" stop-color="#d5e0ef"/>
+      <stop offset="1" stop-color="#9bacc6"/>
+    </linearGradient>
+    <linearGradient id="xi-gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff2b8"/>
+      <stop offset="0.5" stop-color="#f2c15d"/>
+      <stop offset="1" stop-color="#bd7b2e"/>
+    </linearGradient>
+    <linearGradient id="xi-belly" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eef4ff"/>
+      <stop offset="1" stop-color="#b9c9e2"/>
+    </linearGradient>
+    <radialGradient id="xi-iris" cx="0.4" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#f2fbff"/>
+      <stop offset="0.55" stop-color="#9fd0e8"/>
+      <stop offset="1" stop-color="#4f83a6"/>
+    </radialGradient>
+    <radialGradient id="xi-gem" cx="0.35" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#ffd98f"/>
+      <stop offset="1" stop-color="#c1842f"/>
+    </radialGradient>
+  </defs>
+
+  <ellipse cx="120" cy="223" rx="78" ry="10" fill="#0c1220" opacity="0.26"/>
+
+  <!-- curled silver-tipped tail -->
+  <path d="M166 169 C195 185 220 168 219 140 C218 122 201 117 195 130 C190 141 200 149 208 142" stroke="#0d1424" stroke-width="27" stroke-linecap="round"/>
+  <path d="M166 169 C195 185 220 168 219 140 C218 122 201 117 195 130 C190 141 200 149 208 142" stroke="#304a78" stroke-width="18" stroke-linecap="round"/>
+  <path d="M199 137 C203 128 213 127 217 135" stroke="#a9bddc" stroke-width="4" stroke-linecap="round"/>
+  <g stroke="#31415f" stroke-width="3.5">
+    <circle cx="205" cy="133" r="9" fill="url(#xi-silver)"/>
+    <circle cx="215" cy="142" r="8" fill="url(#xi-silver)"/>
+    <circle cx="207" cy="150" r="7" fill="url(#xi-silver)"/>
+  </g>
+  <circle cx="213" cy="143" r="3" fill="url(#xi-gold)"/>
+
+  <!-- four short legs -->
+  <g>
+    <rect x="75" y="184" width="24" height="33" rx="11" fill="#233658" stroke="#0d1424" stroke-width="4.5"/>
+    <rect x="99" y="188" width="24" height="30" rx="11" fill="#2b4269" stroke="#0d1424" stroke-width="4.5"/>
+    <rect x="125" y="188" width="24" height="30" rx="11" fill="#2b4269" stroke="#0d1424" stroke-width="4.5"/>
+    <rect x="148" y="184" width="24" height="33" rx="11" fill="#233658" stroke="#0d1424" stroke-width="4.5"/>
+    <ellipse cx="87" cy="212" rx="9" ry="4" fill="url(#xi-silver)" stroke="#33435f" stroke-width="2.5"/>
+    <ellipse cx="111" cy="214" rx="9" ry="4" fill="url(#xi-silver)" stroke="#33435f" stroke-width="2.5"/>
+    <ellipse cx="137" cy="214" rx="9" ry="4" fill="url(#xi-silver)" stroke="#33435f" stroke-width="2.5"/>
+    <ellipse cx="160" cy="212" rx="9" ry="4" fill="url(#xi-silver)" stroke="#33435f" stroke-width="2.5"/>
+  </g>
+
+  <!-- round chubby body -->
+  <ellipse cx="120" cy="153" rx="65" ry="48" fill="url(#xi-body)" stroke="#0d1424" stroke-width="5.5"/>
+  <ellipse cx="120" cy="164" rx="37" ry="28" fill="url(#xi-belly)" stroke="#63789f" stroke-width="3.5"/>
+
+  <!-- moon and stars on belly -->
+  <path d="M120 153 A13 13 0 1 0 120 179 A10 10 0 1 1 120 153 Z" fill="url(#xi-gold)" stroke="#8a642a" stroke-width="2.2"/>
+  <g fill="#e9b957">
+    <circle cx="143" cy="160" r="2.6"/>
+    <circle cx="148" cy="171" r="2"/>
+    <circle cx="97" cy="164" r="2.3"/>
+    <circle cx="103" cy="176" r="1.7"/>
+  </g>
+  <g fill="none" stroke="#7f94b7" stroke-width="3" stroke-linecap="round">
+    <path d="M88 172 C88 162 100 159 105 166"/>
+    <path d="M152 176 C156 166 146 160 140 164"/>
+  </g>
+
+  <!-- pale silver cloud mane -->
+  <path d="M120 25 C140 15 163 27 164 48 C185 42 201 60 192 80 C208 92 205 114 188 121 C197 140 183 157 163 152 C157 170 129 176 119 160 C105 176 79 168 77 150 C57 156 43 138 53 120 C36 112 35 88 52 78 C43 60 59 42 80 48 C81 27 103 16 120 25 Z" fill="url(#xi-mane)" stroke="#31415f" stroke-width="5.5" stroke-linejoin="round"/>
+  <g fill="none" stroke="#8b9dbd" stroke-width="3.2" stroke-linecap="round" opacity="0.85">
+    <path d="M62 68 C62 58 74 54 81 61 C87 67 82 76 75 74"/>
+    <path d="M169 68 C178 59 190 66 187 77"/>
+    <path d="M58 122 C60 134 75 138 82 128"/>
+    <path d="M178 133 C188 130 191 118 183 113"/>
+  </g>
+  <g fill="#f4e2b5" opacity="0.9">
+    <circle cx="70" cy="88" r="3"/>
+    <circle cx="174" cy="104" r="2.6"/>
+    <circle cx="92" cy="160" r="2.4"/>
+  </g>
+
+  <!-- rounded ears -->
+  <g>
+    <path d="M79 70 C60 63 47 48 56 36 C64 25 80 31 87 45 C90 53 88 63 84 70 Z" fill="#36548a" stroke="#0d1424" stroke-width="4.5" stroke-linejoin="round"/>
+    <path d="M76 62 C65 56 59 47 64 40 C69 34 77 38 80 47 C82 52 81 58 78 62 Z" fill="#c9d8ee" stroke="#4a5d82" stroke-width="2.5"/>
+    <path d="M161 70 C180 63 193 48 184 36 C176 25 160 31 153 45 C150 53 152 63 156 70 Z" fill="#36548a" stroke="#0d1424" stroke-width="4.5" stroke-linejoin="round"/>
+    <path d="M164 62 C175 56 181 47 176 40 C171 34 163 38 160 47 C158 52 159 58 162 62 Z" fill="#c9d8ee" stroke="#4a5d82" stroke-width="2.5"/>
+  </g>
+
+  <!-- silver crescent horns -->
+  <g>
+    <path d="M96 54 C80 44 68 28 75 14 C80 3 96 3 98 15 C100 24 91 29 86 21 C83 35 92 46 106 51 Z" fill="url(#xi-silver)" stroke="#31415f" stroke-width="4.5" stroke-linejoin="round"/>
+    <path d="M83 17 C82 25 84 33 89 40" stroke="#8a7a5a" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M144 54 C160 44 172 28 165 14 C160 3 144 3 142 15 C140 24 149 29 154 21 C157 35 148 46 134 51 Z" fill="url(#xi-silver)" stroke="#31415f" stroke-width="4.5" stroke-linejoin="round"/>
+    <path d="M157 17 C158 25 156 33 151 40" stroke="#8a7a5a" stroke-width="2.6" stroke-linecap="round"/>
+  </g>
+
+  <!-- round head -->
+  <ellipse cx="120" cy="98" rx="57" ry="53" fill="url(#xi-head)" stroke="#0d1424" stroke-width="5.5"/>
+
+  <!-- gold crescent forehead mark -->
+  <g>
+    <path d="M112 54 A17 17 0 1 0 129 82 A13 13 0 1 1 112 54 Z" fill="url(#xi-gold)" stroke="#5a3a16" stroke-width="3.2" stroke-linejoin="round"/>
+    <circle cx="143" cy="63" r="3" fill="url(#xi-gold)" stroke="#5a3a16" stroke-width="2"/>
+    <circle cx="101" cy="82" r="2" fill="#f4e2b5" opacity="0.9"/>
+  </g>
+
+  <!-- big round eyes -->
+  <g>
+    <circle cx="93" cy="99" r="16" fill="#fbfdff" stroke="#0d1424" stroke-width="4.5"/>
+    <circle cx="147" cy="99" r="16" fill="#fbfdff" stroke="#0d1424" stroke-width="4.5"/>
+    <circle cx="94" cy="100" r="10" fill="url(#xi-iris)" stroke="#2f5872" stroke-width="2"/>
+    <circle cx="146" cy="100" r="10" fill="url(#xi-iris)" stroke="#2f5872" stroke-width="2"/>
+    <circle cx="95" cy="101" r="5.2" fill="#10182c"/>
+    <circle cx="145" cy="101" r="5.2" fill="#10182c"/>
+    <circle cx="91" cy="96" r="3.2" fill="#ffffff"/>
+    <circle cx="141" cy="96" r="3.2" fill="#ffffff"/>
+    <circle cx="97" cy="105" r="1.5" fill="#ffffff" opacity="0.9"/>
+    <circle cx="147" cy="105" r="1.5" fill="#ffffff" opacity="0.9"/>
+  </g>
+
+  <!-- pale cloud eyebrows -->
+  <g fill="none" stroke="#f1ddb0" stroke-width="6" stroke-linecap="round">
+    <path d="M78 79 C84 71 94 70 103 76"/>
+    <path d="M162 79 C156 71 146 70 137 76"/>
+  </g>
+
+  <!-- cheeks -->
+  <circle cx="70" cy="122" r="9" fill="#7fa6e0" opacity="0.55"/>
+  <circle cx="170" cy="122" r="9" fill="#7fa6e0" opacity="0.55"/>
+
+  <!-- muzzle, nose, smiling mouth with tiny fangs -->
+  <ellipse cx="120" cy="123" rx="26" ry="18" fill="#e3ebf8" stroke="#4a5d82" stroke-width="3.5"/>
+  <ellipse cx="120" cy="115" rx="7.5" ry="5" fill="#17213a" stroke="#0d1424" stroke-width="3"/>
+  <path d="M117 113 C119 111 122 111 124 113" stroke="#9fb6db" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M104 127 Q120 125 136 127 Q132 143 120 145 Q108 143 104 127 Z" fill="#0f1628" stroke="#0a1020" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M109 128 L111.5 135 L114.5 128 Z" fill="#fffdf5"/>
+  <path d="M131 128 L128.5 135 L125.5 128 Z" fill="#fffdf5"/>
+  <ellipse cx="120" cy="140" rx="7" ry="4" fill="#d98b9a"/>
+  <path d="M99 126 C97 129 97 132 100 134 M141 126 C143 129 143 132 140 134" stroke="#4a5d82" stroke-width="2.4" stroke-linecap="round"/>
+
+  <!-- tiny whisker dots -->
+  <g fill="#7f94b7" opacity="0.8">
+    <circle cx="86" cy="128" r="1.6"/>
+    <circle cx="80" cy="132" r="1.4"/>
+    <circle cx="154" cy="128" r="1.6"/>
+    <circle cx="160" cy="132" r="1.4"/>
+  </g>
+</svg>

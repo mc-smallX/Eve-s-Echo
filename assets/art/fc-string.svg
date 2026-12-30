@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100" fill="none">
+  <defs>
+    <linearGradient id="string-red" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#ff8154"/>
+      <stop offset="0.55" stop-color="#db3a29"/>
+      <stop offset="1" stop-color="#961a17"/>
+    </linearGradient>
+    <linearGradient id="string-gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff2b8"/>
+      <stop offset="0.55" stop-color="#f2c15d"/>
+      <stop offset="1" stop-color="#bd7b2e"/>
+    </linearGradient>
+  </defs>
+
+  <ellipse cx="50" cy="92" rx="33" ry="5" fill="#1a0e0c" opacity="0.14"/>
+
+  <!-- hanging loop and cord -->
+  <circle cx="50" cy="8" r="5" fill="none" stroke="#3a1412" stroke-width="4"/>
+  <circle cx="50" cy="8" r="5" fill="none" stroke="url(#string-gold)" stroke-width="2"/>
+  <path d="M50 13 L50 32" stroke="#3a1412" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M50 14 L50 31" stroke="#e7b55b" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M12 18 Q50 46 88 18" stroke="#3a1412" stroke-width="4" stroke-linecap="round"/>
+  <path d="M12 18 Q50 46 88 18" stroke="url(#string-gold)" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 3"/>
+  <circle cx="12" cy="18" r="3" fill="url(#string-gold)" stroke="#5a2e12" stroke-width="1.8"/>
+  <circle cx="88" cy="18" r="3" fill="url(#string-gold)" stroke="#5a2e12" stroke-width="1.8"/>
+
+  <!-- row of little red firecrackers -->
+  <g>
+    <g transform="translate(18 22) rotate(-10)">
+      <path d="M0 0 L0 3" stroke="#3a1412" stroke-width="2"/>
+      <rect x="-5" y="2" width="10" height="17" rx="3" fill="url(#string-red)" stroke="#3a1412" stroke-width="3.2"/>
+      <rect x="-5" y="5" width="10" height="3" fill="url(#string-gold)"/>
+      <rect x="-5" y="13" width="10" height="3" fill="url(#string-gold)"/>
+      <path d="M-2.5 8 L-2.5 12" stroke="#ffd2b2" stroke-width="1.4" stroke-linecap="round" opacity="0.6"/>
+      <circle cx="0" cy="2" r="2.2" fill="url(#string-gold)" stroke="#5a2e12" stroke-width="1.3"/>
+    </g>
+    <g transform="translate(30 28) rotate(-5)">
+      <path d="M0 0 L0 3" stroke="#3a1412" stroke-width="2"/>
+      <rect x="-5" y="2" width="10" height="17" rx="3" fill="url(#string-red)" stroke="#3a1412" stroke-width="3.2"/>
+      <rect x="-5" y="5" width="10" height="3" fill="url(#string-gold)"/>
+      <rect x="-5" y="13" width="10" height="3" fill="url(#string-gold)"/>
+      <path d="M-2.5 8 L-2.5 12" stroke="#ffd2b2" stroke-width="1.4" stroke-linecap="round" opacity="0.6"/>
+      <circle cx="0" cy="2" r="2.2" fill="url(#string-gold)" stroke="#5a2e12" stroke-width="1.3"/>
+    </g>
+    <g transform="translate(42 31) rotate(0)">
+      <path d="M0 0 L0 3" stroke="#3a1412" stroke-width="2"/>
+      <rect x="-5" y="2" width="10" height="17" rx="3" fill="url(#string-red)" stroke="#3a1412" stroke-width="3.2"/>
+      <rect x="-5" y="5" width="10" height="3" fill="url(#string-gold)"/>
+      <rect x="-5" y="13" width="10" height="3" fill="url(#string-gold)"/>
+      <path d="M-2.5 8 L-2.5 12" stroke="#ffd2b2" stroke-width="1.4" stroke-linecap="round" opacity="0.6"/>
+      <circle cx="0" cy="2" r="2.2" fill="url(#string-gold)" stroke="#5a2e12" stroke-width="1.3"/>
+    </g>
+    <g transform="translate(54 32) rotate(4)">
+      <path d="M0 0 L0 3" stroke="#3a1412" stroke-width="2"/>
+      <rect x="-5" y="2" width="10" height="17" rx="3" fill="url(#string-red)" stroke="#3a1412" stroke-width="3.2"/>
+      <rect x="-5" y="5" width="10" height="3" fill="url(#string-gold)"/>
+      <rect x="-5" y="13" width="10" height="3" fill="url(#string-gold)"/>
+      <path d="M-2.5 8 L-2.5 12" stroke="#ffd2b2" stroke-width="1.4" stroke-linecap="round" opacity="0.6"/>
+      <circle cx="0" cy="2" r="2.2" fill="url(#string-gold)" stroke="#5a2e12" stroke-width="1.3"/>
+    </g>
+    <g transform="translate(66 30) rotate(8)">
+      <path d="M0 0 L0 3" stroke="#3a1412" stroke-width="2"/>
+      <rect x="-5" y="2" width="10" height="17" rx="3" fill="url(#string-red)" stroke="#3a1412" stroke-width="3.2"/>
+      <rect x="-5" y="5" width="10" height="3" fill="url(#string-gold)"/>
+      <rect x="-5" y="13" width="10" height="3" fill="url(#string-gold)"/>
+      <path d="M-2.5 8 L-2.5 12" stroke="#ffd2b2" stroke-width="1.4" stroke-linecap="round" opacity="0.6"/>
+      <circle cx="0" cy="2" r="2.2" fill="url(#string-gold)" stroke="#5a2e12" stroke-width="1.3"/>
+    </g>
+    <g transform="translate(78 24) rotate(12)">
+      <path d="M0 0 L0 3" stroke="#3a1412" stroke-width="2"/>
+      <rect x="-5" y="2" width="10" height="17" rx="3" fill="url(#string-red)" stroke="#3a1412" stroke-width="3.2"/>
+      <rect x="-5" y="5" width="10" height="3" fill="url(#string-gold)"/>
+      <rect x="-5" y="13" width="10" height="3" fill="url(#string-gold)"/>
+      <path d="M-2.5 8 L-2.5 12" stroke="#ffd2b2" stroke-width="1.4" stroke-linecap="round" opacity="0.6"/>
+      <circle cx="0" cy="2" r="2.2" fill="url(#string-gold)" stroke="#5a2e12" stroke-width="1.3"/>
+    </g>
+  </g>
+
+  <!-- spark at the end of the string -->
+  <g>
+    <path d="M84 48 L85 42 M84 48 C89 42 92 40 96 40 M84 48 C89 50 93 53 95 58 M84 48 C80 42 76 40 71 40 M84 48 C80 52 77 55 75 60" stroke="#f2c15d" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M84 48 L87 43 L86 48 L90 51 L84 50 L79 54 L81 48 L76 45 L82 46 Z" fill="#fff3bd" stroke="#c08734" stroke-width="1.3" stroke-linejoin="round"/>
+    <g fill="#ffe08a">
+      <circle cx="92" cy="44" r="1.2"/>
+      <circle cx="78" cy="37" r="1.2"/>
+      <circle cx="72" cy="47" r="1.1"/>
+    </g>
+  </g>
+</svg>

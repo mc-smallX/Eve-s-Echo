@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100" fill="none">
+  <defs>
+    <radialGradient id="sf-core" cx=".35" cy=".3" r=".8"><stop stop-color="#ff8054"/><stop offset=".55" stop-color="#db3d2b"/><stop offset="1" stop-color="#991a18"/></radialGradient>
+    <linearGradient id="sf-gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff5bd"/><stop offset=".5" stop-color="#f2c15d"/><stop offset="1" stop-color="#b2702a"/></linearGradient>
+    <radialGradient id="sf-spark" cx=".5" cy=".5" r=".5"><stop stop-color="#fffbe2"/><stop offset=".5" stop-color="#ffd266"/><stop offset="1" stop-color="#de8c28"/></radialGradient>
+  </defs>
+  <ellipse cx="50" cy="90" rx="29" ry="6" fill="#1a0e0c" opacity=".18"/>
+  <g stroke="#3b1f12" stroke-width="8" stroke-linecap="round"><path d="M50 20 L50 5"/><path d="M78 50 L93 50"/><path d="M50 78 L50 93"/><path d="M22 50 L7 50"/></g>
+  <g stroke="url(#sf-gold)" stroke-width="3.5" stroke-linecap="round"><path d="M50 21 L50 8"/><path d="M77 50 L90 50"/><path d="M50 77 L50 90"/><path d="M23 50 L10 50"/></g>
+  <g fill="url(#sf-gold)" stroke="#8a5424" stroke-width="1.5"><path d="M50 0 L58 11 L50 17 L42 11 Z"/><path d="M100 50 L89 58 L83 50 L89 42 Z"/><path d="M50 100 L42 89 L50 83 L58 89 Z"/><path d="M0 50 L11 42 L17 50 L11 58 Z"/></g>
+  <circle cx="50" cy="50" r="22" fill="url(#sf-core)" stroke="#3a1412" stroke-width="4.8"/>
+  <circle cx="50" cy="50" r="13.5" fill="none" stroke="url(#sf-gold)" stroke-width="3"/>
+  <circle cx="50" cy="50" r="7" fill="url(#sf-spark)" stroke="#b9782e" stroke-width="1.8"/>
+  <path d="M36 45 C38 36 46 33 52 34" fill="none" stroke="#ffd3b0" stroke-width="3.2" stroke-linecap="round" opacity=".55"/>
+  <g><path d="M64 28 L65 19 M70 34 L77 27 M31 60 L23 68" stroke="url(#sf-gold)" stroke-width="2.2" stroke-linecap="round"/><circle cx="65" cy="18" r="2" fill="#ffe08a"/><circle cx="78" cy="26" r="1.7" fill="#ffe08a"/><circle cx="22" cy="69" r="1.7" fill="#ffe08a"/></g>
+</svg>

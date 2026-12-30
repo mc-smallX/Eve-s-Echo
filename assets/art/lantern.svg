@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="200" viewBox="0 0 120 200" fill="none">
+  <defs>
+    <radialGradient id="lantern-red" cx="0.38" cy="0.3" r="0.82">
+      <stop offset="0" stop-color="#ff8b58"/>
+      <stop offset="0.38" stop-color="#e74a30"/>
+      <stop offset="0.72" stop-color="#c22a20"/>
+      <stop offset="1" stop-color="#7e1716"/>
+    </radialGradient>
+    <linearGradient id="lantern-gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff4bf"/>
+      <stop offset="0.5" stop-color="#f2c15d"/>
+      <stop offset="1" stop-color="#b8742a"/>
+    </linearGradient>
+    <linearGradient id="lantern-tassel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e54a30"/>
+      <stop offset="1" stop-color="#9f1d1a"/>
+    </linearGradient>
+    <clipPath id="lantern-body-clip">
+      <path d="M60 44 C90 44 104 68 104 96 C104 124 88 148 60 148 C32 148 16 124 16 96 C16 68 30 44 60 44 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- hanging ring and cord -->
+  <circle cx="60" cy="9" r="5.5" fill="none" stroke="#3a1412" stroke-width="4.5"/>
+  <circle cx="60" cy="9" r="5.5" fill="none" stroke="url(#lantern-gold)" stroke-width="2.4"/>
+  <path d="M60 15 L60 27" stroke="#3a1412" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M60 16 L60 26" stroke="url(#lantern-gold)" stroke-width="2.2" stroke-linecap="round"/>
+
+  <!-- gold top cap -->
+  <path d="M38 31 Q60 21 82 31 L79 44 L41 44 Z" fill="url(#lantern-gold)" stroke="#4a2512" stroke-width="4.5" stroke-linejoin="round"/>
+  <path d="M44 30 L44 42 M52 27 L52 42 M60 26 L60 42 M68 27 L68 42 M76 30 L76 42" stroke="#a96b28" stroke-width="1.7" opacity="0.75"/>
+  <path d="M42 34 Q60 27 78 34" fill="none" stroke="#fff3c1" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
+  <circle cx="60" cy="25" r="5.5" fill="url(#lantern-gold)" stroke="#4a2512" stroke-width="3"/>
+  <rect x="40" y="43" width="40" height="7" rx="2.5" fill="url(#lantern-gold)" stroke="#4a2512" stroke-width="3.5"/>
+
+  <!-- lantern body -->
+  <path d="M60 44 C90 44 104 68 104 96 C104 124 88 148 60 148 C32 148 16 124 16 96 C16 68 30 44 60 44 Z" fill="url(#lantern-red)" stroke="#3a1212" stroke-width="5"/>
+
+  <g clip-path="url(#lantern-body-clip)">
+    <!-- curved bamboo ribs -->
+    <g fill="none" stroke="#7c1817" stroke-width="3" opacity="0.45">
+      <path d="M60 44 L60 148"/>
+      <path d="M60 44 C41 66 41 126 60 148"/>
+      <path d="M60 44 C79 66 79 126 60 148"/>
+      <path d="M60 44 C24 66 24 126 60 148"/>
+      <path d="M60 44 C96 66 96 126 60 148"/>
+      <path d="M18 72 Q60 86 102 72"/>
+      <path d="M16 96 Q60 108 104 96"/>
+      <path d="M18 120 Q60 132 102 120"/>
+    </g>
+    <!-- warm highlight and edge shade -->
+    <path d="M33 78 C37 63 49 53 63 50 C51 57 43 67 41 83 Z" fill="#fff2d2" opacity="0.28"/>
+    <path d="M95 70 C101 88 101 108 94 124 C97 108 97 88 95 70 Z" fill="#3f0d0d" opacity="0.32"/>
+    <path d="M40 134 C46 142 54 146 62 147 C53 144 47 140 44 134 Z" fill="#fff2d2" opacity="0.18"/>
+
+    <!-- gold cloud curls -->
+    <g fill="none" stroke="url(#lantern-gold)" stroke-width="2.6" stroke-linecap="round" opacity="0.9">
+      <path d="M29 69 C25 61 33 55 39 60 C43 63 41 69 36 68"/>
+      <path d="M91 69 C95 61 87 55 81 60 C77 63 79 69 84 68"/>
+      <path d="M31 124 C28 132 36 137 41 132"/>
+      <path d="M89 124 C92 132 84 137 79 132"/>
+    </g>
+  </g>
+
+  <!-- gold center medallion -->
+  <g>
+    <circle cx="60" cy="98" r="18" fill="url(#lantern-gold)" stroke="#4a2512" stroke-width="3.5"/>
+    <circle cx="60" cy="98" r="12" fill="#a31e1a" stroke="#5e1715" stroke-width="2.5"/>
+    <path d="M54 99 C54 92 62 91 63 96 C64 91 72 92 72 99 C72 104 66 105 63 107 C60 105 54 104 54 99 Z" fill="url(#lantern-gold)" stroke="#7a431c" stroke-width="1.5" stroke-linejoin="round"/>
+    <circle cx="63" cy="99" r="2.2" fill="#a31e1a"/>
+    <g fill="#fff3c1">
+      <circle cx="45" cy="104" r="1.7"/>
+      <circle cx="75" cy="104" r="1.7"/>
+      <circle cx="60" cy="115" r="1.5"/>
+    </g>
+  </g>
+
+  <!-- bottom gold cap -->
+  <rect x="42" y="145" width="36" height="7" rx="2.5" fill="url(#lantern-gold)" stroke="#4a2512" stroke-width="3.5"/>
+  <path d="M42 152 L78 152 L72 164 Q60 169 48 164 Z" fill="url(#lantern-gold)" stroke="#4a2512" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M50 155 L50 162 M56 154 L56 165 M64 154 L64 165 M70 155 L70 162" stroke="#a96b28" stroke-width="1.6" opacity="0.75"/>
+
+  <!-- gold bead and red tassel -->
+  <circle cx="60" cy="173" r="6" fill="url(#lantern-gold)" stroke="#4a2512" stroke-width="3"/>
+  <path d="M52 179 Q60 175 68 179 L67 185 Q60 182 53 185 Z" fill="url(#lantern-gold)" stroke="#4a2512" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M53 184 L67 184 L72 196 Q60 201 48 196 Z" fill="url(#lantern-tassel)" stroke="#3a1212" stroke-width="3.5" stroke-linejoin="round"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M55 186 C54 190 53 193 52 197" stroke="#f2c15d" stroke-width="2.2"/>
+    <path d="M60 186 L60 198" stroke="#f2c15d" stroke-width="2.2"/>
+    <path d="M65 186 C66 190 67 193 68 197" stroke="#f2c15d" stroke-width="2.2"/>
+    <path d="M57 187 C56 191 56 194 56 198" stroke="#8a1715" stroke-width="1.6"/>
+    <path d="M63 187 C64 191 64 194 64 198" stroke="#8a1715" stroke-width="1.6"/>
+  </g>
+</svg>

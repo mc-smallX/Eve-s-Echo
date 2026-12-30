@@ -1,0 +1,208 @@
+/* 图鉴、成就、彩蛋与本地记录。只读事件列表并推进 meta，不参与规则结算。 */
+(function (root) {
+  'use strict';
+  if (!root.YG) root.YG = {};
+  if (!root.YG.config && typeof module !== 'undefined' && module.exports && typeof require === 'function') root.YG.config = require('./config.js');
+  if (!root.YG.crackers && typeof module !== 'undefined' && module.exports && typeof require === 'function') root.YG.crackers = require('./crackers.js');
+  if (!root.YG.charms && typeof module !== 'undefined' && module.exports && typeof require === 'function') root.YG.charms = require('./charms.js');
+  var C = root.YG.config, CR = root.YG.crackers, CH = root.YG.charms;
+
+  var ACH = {
+    kaimen: { id: 'kaimen', name: '开门大吉', hint: '第一次赶走年兽。' },
+    yijiansandiao: { id: 'yijiansandiao', name: '一箭三雕', hint: '一响赶走 3 只。' },
+    mantanghong: { id: 'mantanghong', name: '满堂红', hint: '一响赶走 6 只。' },
+    yanghu: { id: 'yanghu', name: '养虎为患', hint: '合成出 4 级年兽。' },
+    suimo: { id: 'suimo', name: '岁魔现世', hint: '合成出 6 级年兽。' },
+    qingqingbaibai: { id: 'qingqingbaibai', name: '清清白白', hint: '一响后棋盘没有年兽。' },
+    qingzhuang: { id: 'qingzhuang', name: '轻装上阵', hint: '只带 2 个炮过第 15 关。' },
+    baipao: { id: 'baipao', name: '百炮齐鸣', hint: '累计放 1000 响。' },
+    shoudaotianliang: { id: 'shoudaotianliang', name: '守到天亮', hint: '过第 15 关。' },
+    bolan: { id: 'bolan', name: '博览群炮', hint: '鞭炮页全部解锁。' }
+  };
+  var EGGS = {
+    yichuanbian: { id: 'yichuanbian', name: '一串鞭', hint: '连点标题 8 次。', msg: '一串鞭从屏幕上垂了下来。' },
+    fudao: { id: 'fudao', name: '福到', hint: '在中心格放炮并一次赶走 4 只。', msg: '福到了。' },
+    yasuiqian: { id: 'yasuiqian', name: '压岁钱', hint: '福气恰好 88。', msg: '压岁钱落进了袖口。' },
+    wufu: { id: 'wufu', name: '五福临门', hint: '炮串里 5 个炮各不相同且过第 15 关。', msg: '五福临门，隐藏祝福已揭开。' },
+    shousuideng: { id: 'shousuideng', name: '守岁灯', hint: '今日守岁连续 3 天。', msg: '那盏守岁灯，连续亮了三天。' }
+  };
+
+  function createMeta() {
+    return {
+      seenCrackers: {}, seenCharms: {}, seenLevels: { 1: true },
+      achievements: {}, eggs: {},
+      crackerUses: {}, charmInstalls: {},
+      totalShots: 0, bestStage: 0, bestScore: 0, bestRing: [],
+      earlyFailStreak: 0, dailyPlayed: [], letterUnlocks: [],
+      titleClicks: 0, tutorialStep: 0, tutorialSeen: false
+    };
+  }
+  function migrateMeta(m) {
+    var out = createMeta();
+    if (m && typeof m === 'object') {
+      Object.keys(out).forEach(function (k) { if (m[k] !== undefined && m[k] !== null) out[k] = m[k]; });
+      if (!out.seenCrackers) out.seenCrackers = {};
+      if (!out.seenCharms) out.seenCharms = {};
+      if (!out.seenLevels) out.seenLevels = { 1: true };
+      if (!out.achievements) out.achievements = {};
+      if (!out.eggs) out.eggs = {};
+      if (!out.crackerUses) out.crackerUses = {};
+      if (!out.charmInstalls) out.charmInstalls = {};
+      if (!Array.isArray(out.dailyPlayed)) out.dailyPlayed = [];
+    }
+    if (!out.seenLevels[1]) out.seenLevels[1] = true;
+    return out;
+  }
+
+  function markCracker(meta, id, out) {
+    if (!CR.defs[id] || meta.seenCrackers[id]) return;
+    meta.seenCrackers[id] = true;
+    if (out) out.codex.push({ kind: 'cracker', id: id });
+  }
+  function markCharm(meta, id, out) {
+    if (!CH.defs[id] || meta.seenCharms[id]) return;
+    meta.seenCharms[id] = true;
+    if (out) out.codex.push({ kind: 'charm', id: id });
+  }
+  function markLevel(meta, level, out) {
+    if (level < 1 || level > C.maxLevel || meta.seenLevels[level]) return;
+    meta.seenLevels[level] = true;
+    if (out) out.codex.push({ kind: 'beast', id: 'level' + level });
+  }
+  function markOffer(meta, offer, out) {
+    if (!offer || !offer.choices) return;
+    offer.choices.forEach(function (c) {
+      if (c.kind === 'cracker') markCracker(meta, c.id, out);
+      else if (c.kind === 'charm') markCharm(meta, c.id, out);
+    });
+  }
+  function unlockAchievement(meta, id, out) {
+    if (!ACH[id] || meta.achievements[id]) return;
+    meta.achievements[id] = true;
+    if (out) out.achievements.push(id);
+  }
+  function unlockEgg(meta, id, out) {
+    if (!EGGS[id] || meta.eggs[id]) return false;
+    meta.eggs[id] = true;
+    if (out) out.eggs.push(id);
+    return true;
+  }
+  function blankOut() { return { codex: [], achievements: [], eggs: [], notifications: [] }; }
+  function finalize(meta, out) {
+    out.codex.forEach(function (x) {
+      var name = x.kind === 'cracker' ? CR.defs[x.id].name : (x.kind === 'charm' ? CH.defs[x.id].name : (C.levelNames[parseInt(x.id.replace('level', ''), 10)] || '年兽'));
+      out.notifications.push({ kind: 'codex', icon: '图鉴', text: '图鉴解锁：' + name });
+    });
+    out.achievements.forEach(function (id) { out.notifications.push({ kind: 'achievement', icon: '成就', text: '成就达成：' + ACH[id].name }); });
+    out.eggs.forEach(function (id) { out.notifications.push({ kind: 'egg', icon: '彩蛋', text: '彩蛋：' + EGGS[id].name }); });
+    return out;
+  }
+
+  function onNewRun(meta, state) {
+    var out = blankOut();
+    markLevel(meta, 1, out);
+    // 开局就在炮串里的炮视为已见，避免图鉴对初次打开不友好。
+    (state.ring || []).forEach(function (r) { markCracker(meta, r.id, out); });
+    if (state.offer) markOffer(meta, state.offer, out);
+    if (state.stage > (meta.bestStage || 0)) meta.bestStage = state.stage;
+    return finalize(meta, out);
+  }
+
+  function onEvents(meta, state, events) {
+    var out = blankOut();
+    var shot = events.find(function (e) { return e.type === 'shot'; });
+    var exitCount = events.filter(function (e) { return e.type === 'exit'; }).length;
+    var gameOver = events.find(function (e) { return e.type === 'gameOver'; });
+    events.forEach(function (e) {
+      if (e.type === 'shot') {
+        meta.totalShots = (meta.totalShots || 0) + 1;
+        meta.crackerUses[e.crackerId] = (meta.crackerUses[e.crackerId] || 0) + 1;
+      } else if (e.type === 'offer') {
+        markOffer(meta, e.offer, out);
+      } else if (e.type === 'merge') {
+        markLevel(meta, e.level, out);
+        if (e.level >= 4) unlockAchievement(meta, 'yanghu', out);
+        if (e.level >= 6) unlockAchievement(meta, 'suimo', out);
+      } else if (e.type === 'stageEnd') {
+        if (e.stageNow > (meta.bestStage || 0)) meta.bestStage = e.stageNow;
+        if (e.stage % C.yearsEvery === 0) {
+          var y = e.stage / C.yearsEvery;
+          if (meta.letterUnlocks.indexOf(y) < 0) meta.letterUnlocks.push(y);
+        }
+        if (e.stage >= C.stage15) {
+          unlockAchievement(meta, 'shoudaotianliang', out);
+          if (state.ring && state.ring.length === C.ringMin) unlockAchievement(meta, 'qingzhuang', out);
+          if (state.ring) {
+            var distinct = {}; state.ring.forEach(function (r) { distinct[r.id] = true; });
+            if (Object.keys(distinct).length >= 5) unlockEgg(meta, 'wufu', out);
+          }
+        }
+      } else if (e.type === 'gameOver') {
+        if (state.stage < C.earlyFailBeforeStage) meta.earlyFailStreak = (meta.earlyFailStreak || 0) + 1;
+        else meta.earlyFailStreak = 0;
+        var isBest = state.score > (meta.bestScore || 0) || state.stage > (meta.bestStage || 0);
+        if (state.score > (meta.bestScore || 0)) meta.bestScore = state.score;
+        if (state.stage > (meta.bestStage || 0)) meta.bestStage = state.stage;
+        if (isBest) meta.bestRing = (state.ring || []).map(function (r) { return { id: r.id, charms: r.charms.slice() }; });
+      }
+    });
+    if (exitCount >= 1) unlockAchievement(meta, 'kaimen', out);
+    if (exitCount >= 3) unlockAchievement(meta, 'yijiansandiao', out);
+    if (exitCount >= 6) unlockAchievement(meta, 'mantanghong', out);
+    if (state.board && state.board.every(function (v) { return v === 0; })) unlockAchievement(meta, 'qingqingbaibai', out);
+    if (shot && shot.cell === 12 && exitCount >= 4) unlockEgg(meta, 'fudao', out);
+    if (state.score === 88) unlockEgg(meta, 'yasuiqian', out);
+    if (CR.order.every(function (id) { return meta.seenCrackers[id]; })) unlockAchievement(meta, 'bolan', out);
+    if ((meta.totalShots || 0) >= C.totalShotsAchievement) unlockAchievement(meta, 'baipao', out);
+    return finalize(meta, out);
+  }
+
+  function onCharmInstall(meta, id) {
+    if (!CH.defs[id]) return;
+    meta.charmInstalls[id] = (meta.charmInstalls[id] || 0) + 1;
+    if (!meta.seenCharms[id]) meta.seenCharms[id] = true;
+  }
+  function noteDaily(meta, date) {
+    if (!meta.dailyPlayed) meta.dailyPlayed = [];
+    if (meta.dailyPlayed.indexOf(date) < 0) meta.dailyPlayed.push(date);
+    meta.dailyPlayed.sort();
+    if (meta.dailyPlayed.length > 10) meta.dailyPlayed = meta.dailyPlayed.slice(-10);
+    var out = blankOut();
+    if (meta.dailyPlayed.length >= 3) {
+      var a = meta.dailyPlayed.slice(-3);
+      var t0 = Date.parse(a[0] + 'T00:00:00Z'), t1 = Date.parse(a[1] + 'T00:00:00Z'), t2 = Date.parse(a[2] + 'T00:00:00Z');
+      if (t1 - t0 === 86400000 && t2 - t1 === 86400000 && a[2] === date) unlockEgg(meta, 'shousuideng', out);
+    }
+    return finalize(meta, out);
+  }
+  function clickTitle(meta) {
+    meta.titleClicks = (meta.titleClicks || 0) + 1;
+    var out = blankOut();
+    if (meta.titleClicks >= 8) {
+      meta.titleClicks = 0;
+      unlockEgg(meta, 'yichuanbian', out);
+    }
+    return finalize(meta, out);
+  }
+  function progress(meta) {
+    return {
+      crackers: CR.order.filter(function (id) { return meta.seenCrackers[id]; }).length + '/18',
+      charms: CH.order.filter(function (id) { return meta.seenCharms[id]; }).length + '/12',
+      levels: Object.keys(meta.seenLevels).filter(function (k) { return meta.seenLevels[k]; }).length + '/7',
+      achievements: Object.keys(meta.achievements).filter(function (k) { return meta.achievements[k]; }).length + '/10',
+      eggs: Object.keys(meta.eggs).filter(function (k) { return meta.eggs[k]; }).length + '/5'
+    };
+  }
+  function allSeenCrackers(meta) { return CR.order.every(function (id) { return meta.seenCrackers[id]; }); }
+
+  root.YG = root.YG || {};
+  root.YG.codex = {
+    ACH: ACH, EGGS: EGGS, createMeta: createMeta, migrateMeta: migrateMeta,
+    onNewRun: onNewRun, onEvents: onEvents, onCharmInstall: onCharmInstall,
+    noteDaily: noteDaily, clickTitle: clickTitle, unlockEgg: function (meta, id) { var o = blankOut(); unlockEgg(meta, id, o); return finalize(meta, o); },
+    markOffer: function (meta, offer) { var o = blankOut(); markOffer(meta, offer, o); return finalize(meta, o); },
+    progress: progress, allSeenCrackers: allSeenCrackers,
+    levelName: function (level) { return C.levelNames[level] || ('第' + level + '级'); }
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = root.YG.codex;
+})(typeof globalThis !== 'undefined' ? globalThis : this);

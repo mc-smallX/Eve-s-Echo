@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="mistA" cx="35%" cy="40%" r="60%">
+      <stop offset="0" stop-color="#d9eff5" stop-opacity=".55"/>
+      <stop offset=".55" stop-color="#9fc5d2" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#6f96aa" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="mistB" cx="72%" cy="68%" r="58%">
+      <stop offset="0" stop-color="#b7dbe6" stop-opacity=".42"/>
+      <stop offset=".55" stop-color="#6d94a8" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#3b5d70" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="swirl" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e7f7fb" stop-opacity=".05"/>
+      <stop offset=".45" stop-color="#d5eef5" stop-opacity=".42"/>
+      <stop offset="1" stop-color="#8eb6c6" stop-opacity=".04"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="43" cy="45" rx="56" ry="40" fill="url(#mistA)"/>
+  <ellipse cx="84" cy="82" rx="48" ry="36" fill="url(#mistB)"/>
+  <path d="M7 88 C25 62 42 94 61 72 C76 55 92 82 120 56" fill="none" stroke="url(#swirl)" stroke-width="7" stroke-linecap="round"/>
+  <path d="M8 38 C26 22 43 48 59 31 C77 13 95 40 119 24" fill="none" stroke="url(#swirl)" stroke-width="5" stroke-linecap="round" opacity=".65"/>
+  <path d="M18 112 C37 94 53 120 72 102 C87 88 104 108 121 94" fill="none" stroke="#b9dce8" stroke-width="4" stroke-linecap="round" opacity=".25"/>
+  <circle cx="28" cy="54" r="13" fill="#d5eef5" opacity=".12"/>
+  <circle cx="98" cy="47" r="17" fill="#c2e2ec" opacity=".1"/>
+</svg>
