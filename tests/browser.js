@@ -225,8 +225,10 @@ function check(name, cond, detail) { checks.push({ name, ok: !!cond, detail: det
     await click('[data-action="backFrom"]'); await sleep(300);
     check('codex back goes home', await evalJS(`YXSS.app.screen === 'home'`));
     await click('[data-action="openLetter"]'); await sleep(300);
-    const letter = await evalJS(`({screen:YXSS.app.screen,paras:document.querySelectorAll('.letter-body p').length,to:document.querySelector('.letter-salute')?.innerText,post:!!document.querySelector('.letter-postscript'),docW:document.documentElement.scrollWidth,winW:innerWidth})`);
-    check('letter shows the recipient and all paragraphs', letter.screen === 'letter' && letter.paras === 6 && /小周/.test(letter.to || ''), JSON.stringify(letter));
+    const letter = await evalJS(`({screen:YXSS.app.screen,paras:document.querySelectorAll('.letter-body p').length,to:document.querySelector('.letter-salute')?.innerText,title:document.querySelector('.letter-paper h2')?.innerText||'',sign:document.querySelector('.letter-sign')?.innerText||'',body:document.querySelector('.letter-body')?.innerText||'',yearTags:document.querySelectorAll('.year-tag').length,memories:document.querySelectorAll('.letter-memories').length,progress:document.querySelectorAll('.letter-progress').length,post:!!document.querySelector('.letter-postscript'),docW:document.documentElement.scrollWidth,winW:innerWidth})`);
+    check('letter shows the recipient, title and all 9 paragraphs', letter.screen === 'letter' && letter.paras === 9 && /小周/.test(letter.to || '') && letter.title === '守岁信', JSON.stringify(letter));
+    check('letter uses the new signature, closing and no game meta blocks', /一个在除夕夜想你的人/.test(letter.sign) && /甲辰年腊月三十/.test(letter.sign) && /守岁平安，新春大吉/.test(letter.body) && letter.yearTags === 0 && letter.memories === 0 && letter.progress === 0 && !letter.post, JSON.stringify(letter));
+    check('the thank-you paragraph uses the revised softer wording', /谢谢那些被记住的、被忽略的善意/.test(letter.body) && /细碎的光攒成的/.test(letter.body), JSON.stringify({ body: letter.body.slice(0, 120) }));
     check('letter has no horizontal overflow and no early postscript', letter.docW <= letter.winW && !letter.post, JSON.stringify(letter));
     await shot('09-letter.png', true);
 

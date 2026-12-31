@@ -1281,27 +1281,18 @@
   }
   function renderLetter() {
     var to = S.recipient || LET.toDefault;
-    var paragraphs = LET.paragraphs.map(function (p, i) {
-      return '<p><span class="year-tag">第 ' + (i + 1) + ' 年</span>' + esc(p) + '</p>';
+    var paragraphs = LET.paragraphs.map(function (p) {
+      return '<p>' + esc(p) + '</p>';
     }).join('');
-    var progress = LET.yearStages.map(function (stage, i) {
-      var on = (S.meta.letterUnlocks || []).indexOf(i + 1) >= 0;
-      return '<i class="' + (on ? 'on' : '') + '" title="第 ' + (i + 1) + ' 年 · 第 ' + stage + ' 关">' + (i + 1) + '</i>';
-    }).join('');
-    var memories = (LET.memories || []).map(function (m) { return '<div>· ' + esc(m) + '</div>'; }).join('');
     document.getElementById('screen-letter').innerHTML =
       '<div class="letter-wrap">' +
       '<div class="letter-photo-frame"><div class="letter-photo"><img src="assets/web/lantern-wishes.jpg" alt="灯火"><span class="letter-photo-stamp">福</span></div><p class="letter-photo-caption">灯火可亲</p><div class="letter-monsters" aria-hidden="true"><img src="assets/art/nian.svg" alt=""><img src="assets/art/xi.svg" alt=""></div></div>' +
       '<div class="letter-paper">' +
       '<span class="paper-corner tl"></span><span class="paper-corner tr"></span><span class="paper-corner bl"></span><span class="paper-corner br"></span>' +
-      '<div class="letter-meta"><span>腊月 · 除夕</span><span>' + esc(String(LET.date).split('·')[0].trim()) + '</span></div>' +
-      '<h2><span class="letter-seal">守</span>' + esc(LET.title) + '</h2>' +
-      '<div class="letter-salute">' + esc(to) + '：</div>' +
-      '<div class="letter-body"><p>' + esc(LET.intro) + '</p>' + paragraphs + '</div>' +
-      '<div class="letter-memories"><b>我记得的</b>' + memories + '</div>' +
-      (S.meta.eggs && S.meta.eggs.shousuideng ? '<div class="letter-postscript">' + esc(LET.shousuidengPostscript) + '</div>' : '') +
+      '<h2>' + esc(LET.title) + '</h2>' +
+      '<div class="letter-salute">亲爱的' + esc(to) + '：</div>' +
+      '<div class="letter-body">' + paragraphs + '</div>' +
       '<div class="letter-sign">' + esc(LET.from) + '<br>' + esc(LET.date) + '</div>' +
-      '<div class="letter-progress"><span>读信全文已展开。守过的年份：</span>' + progress + '</div>' +
       '<div class="letter-back"><button type="button" class="btn ghost wide" data-action="backFrom">返回</button></div></div></div>';
   }
   function renderCodex() {
