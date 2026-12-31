@@ -121,13 +121,16 @@
     var choices = [];
     for (var i = 0; i < offer.choices.length; i++) {
       var c = offer.choices[i];
-      if (!c || (c.kind !== 'cracker' && c.kind !== 'charm' && c.kind !== 'delete')) return null;
+      if (!c || (c.kind !== 'cracker' && c.kind !== 'charm' && c.kind !== 'delete' && c.kind !== 'deleteCharm')) return null;
       if (c.kind === 'delete') { if (c.id !== 'delete') return null; choices.push({ kind: 'delete', id: 'delete' }); }
+      else if (c.kind === 'deleteCharm') { if (c.id !== 'deleteCharm') return null; choices.push({ kind: 'deleteCharm', id: 'deleteCharm' }); }
       else if (c.kind === 'cracker' ? !knownCracker(c.id) : !knownCharm(c.id)) return null;
       else choices.push({ kind: c.kind, id: c.id });
     }
     if (!integer(offer.stage, 1, 1000000)) return null;
-    return { choices: choices, stage: offer.stage, bonus: !!offer.bonus };
+    var banned = offer.banned == null ? -1 : offer.banned;
+    if (banned !== -1 && !integer(banned, 0, choices.length - 1)) return null;
+    return { choices: choices, stage: offer.stage, bonus: !!offer.bonus, banned: banned };
   }
   function cleanResult(result) {
     if (!result) return null;
@@ -138,13 +141,18 @@
   function cleanRun(run) {
     if (!run || typeof run !== 'object') return null;
     if (run.version !== C.version) return null;
+    if (run.ascension != null && !integer(run.ascension, 0, C.ascensionMax)) return null;
+    var ascension = run.ascension || 0;
+    if (run.maxMerged != null && !integer(run.maxMerged, 0, C.maxLevel)) return null;
+    var maxLamps = ascension >= 4 ? C.ascensionLamps : C.maxLamps;
     if (!Array.isArray(run.board) || run.board.length !== C.cellCount) return null;
     for (var b = 0; b < run.board.length; b++) if (!integer(run.board[b], 0, C.maxLevel)) return null;
     if (!Array.isArray(run.next) || run.next.length > C.cellCount) return null;
     for (var n = 0; n < run.next.length; n++) if (!integer(run.next[n], 0, C.cellCount - 1)) return null;
+    if (run.nextTwo != null && !integer(run.nextTwo, 0, 1)) return null;
     var ring = cleanRing(run.ring); if (!ring) return null;
     if (!integer(run.index, 0, ring.length - 1)) return null;
-    if (!integer(run.turn, 0, 100000000) || !integer(run.stage, 1, 1000000) || !integer(run.stageBase, 0, 100000000) || !integer(run.score, 0, 100000000) || !integer(run.lamps, 0, C.maxLamps)) return null;
+    if (!integer(run.turn, 0, 100000000) || !integer(run.stage, 1, 1000000) || !integer(run.stageBase, 0, 100000000) || !integer(run.score, 0, 100000000) || !integer(run.lamps, 0, maxLamps)) return null;
     if (typeof run.seedSpawn !== 'string' || !run.seedSpawn || typeof run.seedOffer !== 'string' || !run.seedOffer) return null;
     if (!run.rng || typeof run.rng.spawn !== 'number' || !isFinite(run.rng.spawn) || typeof run.rng.offer !== 'number' || !isFinite(run.rng.offer)) return null;
     if (run.mode !== 'endless' && run.mode !== 'daily') return null;
@@ -156,8 +164,9 @@
       version: run.version,
       seedSpawn: run.seedSpawn, seedOffer: run.seedOffer,
       rng: { spawn: run.rng.spawn, offer: run.rng.offer },
-      mode: run.mode, date: run.date || null,
-      board: run.board.slice(), next: run.next.slice(),
+      mode: run.mode, date: run.date || null, ascension: ascension,
+      maxLamps: maxLamps, maxMerged: run.maxMerged || 0,
+      board: run.board.slice(), next: run.next.slice(), nextTwo: run.nextTwo ? 1 : 0,
       turn: run.turn, score: run.score, stage: run.stage, stageBase: run.stageBase, lamps: run.lamps,
       ring: ring, index: run.index, lastCracker: run.lastCracker || null, doubleNext: !!run.doubleNext, allowBlocked: !!run.allowBlocked,
       offer: offer, result: result,
@@ -192,6 +201,7 @@
     return {
       bestStage: integer(meta.bestStage, 0, 1000000) ? meta.bestStage : 0,
       bestScore: integer(meta.bestScore, 0, 100000000) ? meta.bestScore : 0,
+      bestShot: integer(meta.bestShot, 0, 100000000) ? meta.bestShot : 0,
       totalShots: integer(meta.totalShots, 0, 100000000) ? meta.totalShots : 0,
       bestRing: cleanBestRing(meta.bestRing),
       progress: YG.codex && YG.codex.progress ? YG.codex.progress(meta) : null
@@ -202,6 +212,7 @@
     return {
       bestStage: integer(m.bestStage, 0, 1000000) ? m.bestStage : 0,
       bestScore: integer(m.bestScore, 0, 100000000) ? m.bestScore : 0,
+      bestShot: integer(m.bestShot, 0, 100000000) ? m.bestShot : 0,
       totalShots: integer(m.totalShots, 0, 100000000) ? m.totalShots : 0,
       bestRing: cleanBestRing(m.bestRing),
       progress: cleanProgress(m.progress)

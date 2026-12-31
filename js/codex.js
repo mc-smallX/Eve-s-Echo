@@ -15,7 +15,10 @@
     suimo: { id: 'suimo', name: '岁魔现世', hint: '合成出 6 级年兽。' },
     qingqingbaibai: { id: 'qingqingbaibai', name: '清清白白', hint: '一响后棋盘没有年兽。' },
     qingzhuang: { id: 'qingzhuang', name: '轻装上阵', hint: '只带 2 个炮过第 15 关。' },
+    pao100: { id: 'pao100', name: '初试炮火', hint: '累计放 100 响。' },
     baipao: { id: 'baipao', name: '百炮齐鸣', hint: '累计放 1000 响。' },
+    pao10000: { id: 'pao10000', name: '万炮齐鸣', hint: '累计放 10000 响。' },
+    pao100000: { id: 'pao100000', name: '十万炮齐鸣', hint: '累计放 100000 响。' },
     shoudaotianliang: { id: 'shoudaotianliang', name: '守到天亮', hint: '过第 15 关。' },
     bolan: { id: 'bolan', name: '博览群炮', hint: '鞭炮页全部解锁。' }
   };
@@ -32,7 +35,7 @@
       seenCrackers: {}, seenCharms: {}, seenLevels: { 1: true },
       achievements: {}, eggs: {},
       crackerUses: {}, charmInstalls: {},
-      totalShots: 0, bestStage: 0, bestScore: 0, bestRing: [],
+      totalShots: 0, bestStage: 0, bestScore: 0, bestShot: 0, bestRing: [],
       earlyFailStreak: 0, dailyPlayed: [], letterUnlocks: [],
       titleClicks: 0, tutorialStep: 0, tutorialSeen: false
     };
@@ -51,6 +54,10 @@
       if (!Array.isArray(out.dailyPlayed)) out.dailyPlayed = [];
     }
     if (!out.seenLevels[1]) out.seenLevels[1] = true;
+    // 旧记录已有 totalShots 时，把新的累计放炮里程碑补成已达成。
+    if (C.shotMilestones) C.shotMilestones.forEach(function (m) {
+      if ((out.totalShots || 0) >= m.at) out.achievements[m.id] = true;
+    });
     return out;
   }
 
@@ -123,6 +130,8 @@
         markLevel(meta, e.level, out);
         if (e.level >= 4) unlockAchievement(meta, 'yanghu', out);
         if (e.level >= 6) unlockAchievement(meta, 'suimo', out);
+      } else if (e.type === 'gain') {
+        if (e.amount > (meta.bestShot || 0)) meta.bestShot = e.amount;
       } else if (e.type === 'stageEnd') {
         if (e.stageNow > (meta.bestStage || 0)) meta.bestStage = e.stageNow;
         if (e.stage % C.yearsEvery === 0) {
@@ -138,8 +147,11 @@
           }
         }
       } else if (e.type === 'gameOver') {
-        if (state.stage < C.earlyFailBeforeStage) meta.earlyFailStreak = (meta.earlyFailStreak || 0) + 1;
-        else meta.earlyFailStreak = 0;
+        // 主动重开只做失败结算和记录，不算“连续两局早败”的追赶奖励。
+        if (e.reason !== 'restart') {
+          if (state.stage < C.earlyFailBeforeStage) meta.earlyFailStreak = (meta.earlyFailStreak || 0) + 1;
+          else meta.earlyFailStreak = 0;
+        }
         var isBest = state.score > (meta.bestScore || 0) || state.stage > (meta.bestStage || 0);
         if (state.score > (meta.bestScore || 0)) meta.bestScore = state.score;
         if (state.stage > (meta.bestStage || 0)) meta.bestStage = state.stage;
@@ -153,7 +165,9 @@
     if (shot && shot.cell === 12 && exitCount >= 4) unlockEgg(meta, 'fudao', out);
     if (state.score === 88) unlockEgg(meta, 'yasuiqian', out);
     if (CR.order.every(function (id) { return meta.seenCrackers[id]; })) unlockAchievement(meta, 'bolan', out);
-    if ((meta.totalShots || 0) >= C.totalShotsAchievement) unlockAchievement(meta, 'baipao', out);
+    if (C.shotMilestones) C.shotMilestones.forEach(function (m) {
+      if ((meta.totalShots || 0) >= m.at) unlockAchievement(meta, m.id, out);
+    });
     return finalize(meta, out);
   }
 
@@ -186,10 +200,10 @@
   }
   function progress(meta) {
     return {
-      crackers: CR.order.filter(function (id) { return meta.seenCrackers[id]; }).length + '/18',
-      charms: CH.order.filter(function (id) { return meta.seenCharms[id]; }).length + '/12',
+      crackers: CR.order.filter(function (id) { return meta.seenCrackers[id]; }).length + '/' + CR.order.length,
+      charms: CH.order.filter(function (id) { return meta.seenCharms[id]; }).length + '/' + CH.order.length,
       levels: Object.keys(meta.seenLevels).filter(function (k) { return meta.seenLevels[k]; }).length + '/7',
-      achievements: Object.keys(meta.achievements).filter(function (k) { return meta.achievements[k]; }).length + '/10',
+      achievements: Object.keys(meta.achievements).filter(function (k) { return meta.achievements[k]; }).length + '/' + C.achievements.length,
       eggs: Object.keys(meta.eggs).filter(function (k) { return meta.eggs[k]; }).length + '/5'
     };
   }

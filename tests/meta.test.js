@@ -36,15 +36,49 @@ test('new run unlocks starting ring and marks an offered card as seen', () => {
   ok(out.notifications.length > 0);
 });
 
-test('offer events unlock cards; all 18 unlocks 博览群炮 achievement', () => {
+test('cumulative shot achievements are progressive 100/1000/10000/100000', () => {
+  const m = CDX.createMeta(); const s = S('shuai', []);
+  const tiers = [[100, 'pao100'], [1000, 'baipao'], [10000, 'pao10000'], [100000, 'pao100000']];
+  let prev = 0;
+  tiers.forEach(function (t) {
+    m.totalShots = t[0] - 1;
+    const out = CDX.onEvents(m, s, [{ type: 'shot', crackerId: 'shuai' }]);
+    eq(m.totalShots, t[0]);
+    ok(m.achievements[t[1]]);
+    ok(out.achievements.indexOf(t[1]) >= 0);
+    prev = t[0];
+  });
+  eq(prev, 100000);
+  eq(C.achievements.length, 13);
+});
+
+test('offer events unlock cards; all 29 unlocks 博览群炮 achievement', () => {
   const m = CDX.createMeta();
   const s = S('shuai', [], []);
   const offer = { stage: 3, bonus: false, choices: CR.order.map(id => ({ kind: 'cracker', id: id })).concat(CH.order.map(id => ({ kind: 'charm', id: id }))) };
   const ev = [{ type: 'offer', offer: offer }];
   const out = CDX.onEvents(m, s, ev);
-  eq(Object.keys(m.seenCrackers).length, 18); eq(Object.keys(m.seenCharms).length, 12);
+  eq(Object.keys(m.seenCrackers).length, 29); eq(Object.keys(m.seenCharms).length, 25);
   ok(m.achievements.bolan); ok(out.achievements.indexOf('bolan') >= 0);
   ok(out.notifications.length > 0);
+});
+
+test('meta records the best single-shot score across runs', () => {
+  const m = CDX.createMeta();
+  const s = S('shuai', []);
+  CDX.onEvents(m, s, [{ type: 'gain', amount: 37 }]);
+  eq(m.bestShot, 37);
+  CDX.onEvents(m, s, [{ type: 'gain', amount: 20 }]);
+  eq(m.bestShot, 37);
+  CDX.onEvents(m, s, [{ type: 'gain', amount: 88 }]);
+  eq(m.bestShot, 88);
+});
+
+test('a restart failure updates best records but does not count as an early-fail streak', () => {
+  const m = CDX.createMeta(); m.earlyFailStreak = 0;
+  const s = S('shuai', []); s.stage = 3; s.score = 35; s.ring = [{ id: 'lihua', charms: [] }, { id: 'bee', charms: [] }];
+  CDX.onEvents(m, s, [{ type: 'gameOver', reason: 'restart' }]);
+  eq(m.earlyFailStreak, 0); eq(m.bestScore, 35); eq(m.bestStage, 3); eq(m.bestRing[0].id, 'lihua');
 });
 
 test('merge, exit and clear achievements fire from events', () => {
@@ -144,6 +178,15 @@ test('after load, the same continuation clicks reproduce identical states', () =
     G.step(a, cell); G.step(b, cell);
     eq(JSON.stringify(a), JSON.stringify(b));
   }
+});
+
+test('1.1 local save drops removed charms and upgrades the run version', () => {
+  const storage = mem();
+  const s = G.createState({ seedSpawn: 'upgrade-1', seedOffer: 'upgrade-2' });
+  s.version = '1.0.0'; s.ring[0].charms = ['jieli', 'fuzi'];
+  SV.saveGame({ run: s, meta: CDX.createMeta(), settings: { sound: true }, screen: 'game' }, storage);
+  const r = SV.loadGame(storage);
+  ok(r.ok); eq(r.run.version, C.version); eq(r.run.ring[0].charms, ['fuzi']);
 });
 
 test('an unversioned legacy save with a valid run can still be read', () => {

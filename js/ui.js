@@ -11,6 +11,7 @@
     codexTab: 'crackers', saveTab: 'seed', backFrom: 'home', letterFrom: 'home', codexFrom: 'home',
     recipient: '', loadError: null, animFinishing: false, fastForward: false,
     inputLockUntil: 0, suppressRingUntil: 0, confirmCallback: null, userGestured: false, tutorialAskOpen: false, rewardPick: null, guestSave: null, levelUpCells: null,
+    ascension: 0, seedAscension: null,
     recommendKey: '', recommendCell: -1, phaseTimer: null, phaseRemaining: null, phaseStarted: 0,
     phaseResume: null, fireworksCtl: null
   };
@@ -34,7 +35,10 @@
     ertijiao: 'fc-double.svg', lihua: 'fc-gift.svg', xiannv: 'fc-sparkler.svg', laoshu: 'fc-laoshu.svg',
     sifang: 'fc-sifang.svg', xuanfeng: 'fc-xuanfeng.svg', zhentian: 'fc-zhentian.svg', juba: 'fc-juba.svg',
     lianhuan: 'fc-lianhuan.svg', jinchan: 'fc-jinchan.svg', zouma: 'fc-zouma.svg', chongtian: 'fc-chongtian.svg',
-    manxing: 'fc-manxing.svg', yingzi: 'fc-yingzi.svg'
+    manxing: 'fc-manxing.svg', yingzi: 'fc-yingzi.svg',
+    tiaowa: 'fc-rocket.svg', shenglong: 'fc-chongtian.svg', lianliankan: 'fc-string.svg',
+    juyi: 'fc-lianhuan.svg', duiduipeng: 'fc-double.svg', dongfeng: 'fc-sparkler.svg', longjuanfeng: 'fc-xuanfeng.svg',
+    qiankun: 'fc-sifang.svg', qianjinzhui: 'fc-zhentian.svg', hezhang: 'fc-double.svg', fenshen: 'fc-yingzi.svg'
   };
   function crackerIcon(id) {
     var d = CR.defs[id]; if (!d) return '';
@@ -53,11 +57,22 @@
   function pawHTML() {
     return '<span class="paw" aria-hidden="true"><svg viewBox="0 0 40 40"><ellipse cx="20" cy="27" rx="8" ry="7"/><ellipse cx="9" cy="15" rx="4" ry="5"/><ellipse cx="19" cy="10" rx="4" ry="5"/><ellipse cx="29" cy="14" rx="4" ry="5"/><ellipse cx="34" cy="24" rx="3" ry="4"/></svg></span>';
   }
-  function lampsHTML(n) {
+  function lampsHTML(n, max) {
     var s = '';
-    for (var i = 0; i < C.maxLamps; i++) s += '<span class="lamp ' + (i < n ? 'lit' : 'off') + '"><img src="assets/art/lantern.svg" alt=""></span>';
+    max = max || C.maxLamps;
+    for (var i = 0; i < max; i++) s += '<span class="lamp ' + (i < n ? 'lit' : 'off') + '"><img src="assets/art/lantern.svg" alt=""></span>';
     return s;
   }
+  var ASCENSION_NAMES = ['普通', '进阶 1', '进阶 2', '进阶 3', '进阶 4', '进阶 5'];
+  var ASCENSION_DESC = [
+    '分数 4n，每关 7 响、3 盏灯；炮串无上限。',
+    '目标分数 +50%（6n），每关 7 响、3 盏灯。',
+    '高进阶含低进阶；每关改成 6 响。',
+    '高进阶含低进阶；每次四选一随机封禁 1 张。',
+    '高进阶含低进阶；灯只有 1 盏。',
+    '高进阶含低进阶；初始最后一门摔炮变为空炮，且空炮不能删除。'
+  ];
+  function ascensionLabel(a) { return ASCENSION_NAMES[a || 0] || '普通'; }
   function rarityLabel(kind, id) { var d = kind === 'cracker' ? CR.defs[id] : CH.defs[id]; return CR.rarityLabel[d.rarity] || d.rarity; }
   function rarityClass(kind, id) { var d = kind === 'cracker' ? CR.defs[id] : CH.defs[id]; return d.rarity; }
 
@@ -70,9 +85,22 @@
     if (id === 'dadihong') { for (var x = 0; x < 5; x++) if (x !== 2) at(x, 2, 'a'); }
     else if (id === 'chuantianhou') { for (var y = 0; y < 5; y++) if (y !== 2) at(2, y, 'a'); }
     else if (id === 'sifang') { offsets([[0, -1], [1, 0], [0, 1], [-1, 0]], 'b'); }
-    else if (id === 'manxing') { for (var i = 0; i < 5; i++) { at(i, 0, 'a'); at(i, 4, 'a'); } }
+    else if (id === 'manxing') { for (var i = 0; i < 5; i++) at(i, 0, 'a'); }
     else if (id === 'zouma') {
       [0, 1, 2, 3, 4, 9, 14, 19, 24, 23, 22, 21, 20, 15, 10, 5].forEach(function (c) { m[c] = 'c'; }); m[12] = 'center';
+      offsets(CR.ORTH, 'a');
+    } else if (id === 'duiduipeng' || id === 'zhentian') {
+      offsets(CR.ORTH, 'b'); offsets(CR.DIAG, 'a');
+    } else if (id === 'longjuanfeng') {
+      offsets(CR.SURROUND, 'c');
+    } else if (id === 'hezhang') {
+      for (var hx = 0; hx < 5; hx++) if (hx !== 2) at(hx, 2, 'b');
+      offsets(CR.DIAG, 'a');
+    } else if (id === 'ertijiao') {
+      offsets([[0, -2], [2, 0], [0, 2], [-2, 0]], 'b'); offsets(CR.ORTH, 'a');
+    } else if (id === 'shenglong') {
+      offsets(CR.ORTH, 'b'); offsets(CR.SURROUND, 'a');
+    } else if (id === 'juyi') {
       offsets(CR.SURROUND, 'a');
     } else if (id === 'laoshu') {
       offsets([[0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]], 'c');
@@ -133,6 +161,7 @@
       if (loaded.meta) S.meta = CDX.migrateMeta(loaded.meta);
       if (loaded.settings) S.settings = Object.assign(SV.defaultSettings(), loaded.settings);
       S.run = loaded.run || null;
+      S.ascension = (S.run && S.run.ascension) || 0;
       S.screen = loaded.screen || 'home';
     } else {
       S.loadError = loaded.error;
@@ -231,17 +260,24 @@
     root.classList.remove('open'); root.innerHTML = '';
     S.confirmCallback = null; S.tutorialAskOpen = false; S.rewardPick = null;
   }
-  function openConfirm(title, text, cb) {
+  function openConfirm(title, text, cb, extraHtml) {
     S.confirmCallback = cb;
-    openModal('<h2>' + esc(title) + '</h2><p>' + esc(text) + '</p><div class="modal-actions"><button type="button" class="btn ghost" data-action="closeModal">再想想</button><button type="button" class="btn primary" data-action="confirmYes">确定</button></div>');
+    openModal('<h2>' + esc(title) + '</h2><p>' + esc(text) + '</p>' + (extraHtml || '') + '<div class="modal-actions"><button type="button" class="btn ghost" data-action="closeModal">再想想</button><button type="button" class="btn primary" data-action="confirmYes">确定</button></div>');
+  }
+  function ascensionSelectHTML(id, selected) {
+    selected = clamp(parseInt(selected, 10) || 0, 0, C.ascensionMax);
+    return '<label class="save-field seed-asc-field"><span>这次开局的进阶</span><select id="' + id + '" class="save-input save-select">' +
+      ASCENSION_NAMES.map(function (name, i) { return '<option value="' + i + '"' + (i === selected ? ' selected' : '') + '>' + esc(name) + ' · ' + esc(ASCENSION_DESC[i]) + '</option>'; }).join('') +
+      '</select></label>';
   }
   function openHelp() {
     var replay = (S.run && !S.run.result) ? '<button type="button" class="btn ghost" data-action="replayTutorial">回对局，带我上手</button>' : '';
     openModal('<h2>怎么守岁</h2>' +
       '<p>点一个空格放炮，推开、撞开或合成年兽。再点同一个空格，或点底部“确认放炮”，才会真正放出去。</p>' +
-      '<h3>五格棋盘</h3><p>每炮有七个“响”为一关。每过一关从四张牌里选一样：炮、附魔，也可能出现随机的拆炮；也可以直接跳过。炮串不设上限，新炮总是追加，拆到最少两门。</p>' +
-      '<h3>三盏灯</h3><p>每一关结束时，本关新增福气要达到 <b>6 + 2×关数</b>（最多 48）。没达到熄一盏灯；灯还亮着，下一关继续。每过五关补一盏灯。三盏灯全灭，就结束这一夜。</p>' +
-      '<h3>合成与福气</h3><p>同级年兽相撞会合到下一级。离场福气按等级依次是 1、4、16、64、256、1024、4096。最高七级“混沌年”。</p>' +
+      '<h3>五格棋盘</h3><p>普通每关 7 响，进阶 2 起每关改成 6 响。每过一关从四张牌里选一样：炮、附魔，也可能出现随机的拆炮或拆附魔；也可以直接跳过。炮串不设上限、新炮总是追加；拆到最少两门。</p>' +
+      '<h3>过关与灯</h3><p>每一关结束时，本关新增福气要达到 <b>4×关数</b>（进阶 1 起再 +50%），没有上限。没达到熄一盏灯；灯熄灭后不会每五关恢复。普通模式 3 盏灯，进阶 4 起只有 1 盏。灯全灭，就结束这一夜。</p>' +
+      '<h3>合成与福气</h3><p>同级年兽相撞会合到下一级，合成即得 <b>2^(新等级-1)</b> 福气。本局合成过 <b>2+n 级</b>年兽后，新来的年兽会在 <b>1–n 级</b>里随机（种子决定）；最高七级“混沌年”。离场福气按等级依次是 1、4、16、64、256、1024、4096。</p>' +
+      '<h3>进阶</h3><p>开局可选普通或进阶 1–5，高进阶包含低进阶：进阶 1 目标分数 +50%；进阶 2 每关 6 响；进阶 3 每次四选一随机封禁 1 张；进阶 4 只有 1 盏灯；进阶 5 初始最后一门摔炮变成空炮，且空炮不能删除。</p>' +
       '<h3>附魔</h3><p>每门炮最多两个附魔，同名不叠。顶部与炮串旁的彩色小珠就是已装附魔。<b>点按</b>炮串上的炮查看效果；奖励卡也先点开看效果，再按确认按钮。选目标时，再点一次已选中的目标也会确认。</p>' +
       '<h3>空格被挡</h3><p>如果这一响只是部分方向被挡，仍然可以放，预览会标出 ×；如果整响会被完全挡住、什么都不会发生，那个空格点下去会提示原因并禁止放炮。所有空格都被挡住时，会熄一盏灯，然后放行这些被挡的格子；棋盘全是年兽时，会熄一盏灯并拿走正中间的怪。</p>' +
       '<div class="modal-actions">' + replay + '<button type="button" class="btn primary" data-action="closeModal">知道了</button></div>');
@@ -324,11 +360,11 @@
       actions = '<button type="button" class="coach-skip" data-action="skipTutorial">跳过</button><button type="button" class="coach-skip coach-next" data-action="tutorialNext">下一步</button>';
     } else if (tut === 3) {
       title = '上手 · 过关与三盏灯';
-      text = '每关 7 响，本关新增福气要达到目标；没达到熄一盏灯，三盏灯全灭才结束。每过 5 关补一盏灯。';
+      text = '普通每关 7 响，进阶 2 起每关 6 响；本关新增福气要达到 4×关数。没达到熄一盏灯，灯不会每 5 关恢复，灯全灭才结束。进阶 4 起只有 1 盏灯。';
       actions = '<button type="button" class="coach-skip" data-action="skipTutorial">跳过</button><button type="button" class="coach-skip coach-next" data-action="tutorialNext">下一步</button>';
     } else {
       title = '上手 · 附魔';
-      text = '过关奖励里会出现附魔：选附魔，再选一门炮装上；点炮串能看效果。拆炮会连炮上的附魔一起拆掉。';
+      text = '过关奖励里会出现附魔：选附魔，再选一门炮装上；点炮串能看效果。拆炮会连炮上的附魔一起拆掉，奖励里也可能出现只拆一个附魔的牌。';
       actions = '<button type="button" class="coach-skip" data-action="skipTutorial">跳过</button><button type="button" class="coach-skip coach-next" data-action="tutorialNext">知道了</button>';
     }
     return '<div class="tutorial-hint coach"><div><b>' + title + '</b><span>' + text + '</span></div>' +
@@ -349,9 +385,15 @@
     if (parsed.kind === 'legacy') return '旧局种子';
     return '种子 ' + parsed.code;
   }
-  function seedLink(code) {
-    try { var u = new URL(location.href); u.searchParams.set('seed', code); u.hash = ''; return u.toString(); }
-    catch (e) { return location.href; }
+  function seedLink(code, ascension) {
+    try {
+      var u = new URL(location.href);
+      u.searchParams.set('seed', code);
+      if (ascension) u.searchParams.set('asc', String(ascension));
+      else u.searchParams.delete('asc');
+      u.hash = '';
+      return u.toString();
+    } catch (e) { return location.href; }
   }
   function copyText(text, okMessage) {
     function done(ok) { toast(ok ? (okMessage || '已复制。') : '复制不了，请手动选中文字。', 1800); }
@@ -359,18 +401,21 @@
       navigator.clipboard.writeText(text).then(function () { done(true); }, function () { fallbackCopy(text, done); });
     } else fallbackCopy(text, done);
   }
-  function startSeedParsed(parsed) {
+  function startSeedParsed(parsed, ascension) {
     closeModal();
-    if (parsed.kind === 'daily') startRun('daily', parsed.date, null);
-    else startRun('endless', null, parsed);
+    if (parsed.kind === 'daily') startRun('daily', parsed.date, null, ascension);
+    else startRun('endless', null, parsed, ascension);
   }
-  function requestSeedRun(raw, alreadyParsed) {
+  function requestSeedRun(raw, alreadyParsed, ascension) {
     var parsed = alreadyParsed || SH.parseSeed(raw);
     if (!parsed) { toast('种子至少 2 个字符，最多 64 个；旧种子码可以更长。', 1800); return; }
+    var asc = ascension == null ? (S.seedAscension == null ? S.ascension : S.seedAscension) : ascension;
+    asc = clamp(parseInt(asc, 10) || 0, 0, C.ascensionMax);
+    S.seedAscension = asc;
     var label = seedLabelOf(parsed);
     if (S.run && !S.run.result) {
-      openConfirm('用这个种子开一局？', '将用「' + label + '」重新开局。当前这一局会被放下，本地记录图鉴会保留。', function () { startSeedParsed(parsed); });
-    } else startSeedParsed(parsed);
+      openConfirm('用这个种子开一局？', '将用「' + label + '」以「' + ascensionLabel(asc) + '」重新开局。当前这一局会被放下，本地记录图鉴会保留。', function () { startSeedParsed(parsed, asc); });
+    } else startSeedParsed(parsed, asc);
   }
   function takeSeedFromURL() {
     var raw = null, url = null;
@@ -379,12 +424,17 @@
       raw = url.searchParams.get('seed');
       if (!raw) return;
       url.searchParams.delete('seed');
+      // 种子链接里的 asc 是分享者的进阶；旧链接没有 asc 时默认普通。
+      var ascParam = url.searchParams.get('asc');
+      url.searchParams.delete('asc');
       try { history.replaceState(null, '', url.toString()); } catch (e) {}
     } catch (e) { return; }
     var parsed = SH.parseSeed(raw);
     if (!parsed) { toast('这个种子读不出来。', 1800); return; }
+    var asc = clamp(parseInt(ascParam, 10) || 0, 0, C.ascensionMax);
+    S.seedAscension = asc;
     var label = seedLabelOf(parsed);
-    openConfirm('收到一个种子', '要用「' + label + '」开一局吗？' + (S.run && !S.run.result ? '当前这一局会被放下，本地记录图鉴会保留。' : ''), function () { startSeedParsed(parsed); });
+    openConfirm('收到一个种子', '要用「' + label + '」开一局吗？可以在下面换进阶。' + (S.run && !S.run.result ? '当前这一局会被放下，本地记录图鉴会保留。' : ''), function () { startSeedParsed(parsed, S.seedAscension); }, ascensionSelectHTML('seedAscension', asc));
   }
   function openSaveModal(tab) {
     if (tab) S.saveTab = tab;
@@ -405,11 +455,13 @@
         ? '<div class="save-current"><span class="save-label">' + esc(display.label) + '</span><code class="save-seed-code">' + esc(display.code) + '</code></div>' +
           '<div class="save-buttons"><button type="button" class="btn small" data-action="copySeed">复制种子</button><button type="button" class="btn small" data-action="copySeedLink">复制种子链接</button></div>'
         : '<div class="save-empty">还没有正在进行的局。输一个种子，或开始守岁后再来分享。</div>';
+      var seedAsc = (S.seedAscension != null ? S.seedAscension : (S.ascension || 0));
       body = '<h3>本局种子</h3>' + current +
         '<h3>用种子开局</h3>' +
         '<label class="save-field"><span>输入种子（普通最多 64 字符；旧种子和旧长码直接粘贴）</span><input id="seedInput" class="save-input" maxlength="128" autocomplete="off" spellcheck="false" placeholder="例如 XINGFU、旧种子或 L- 开头的旧码"></label>' +
+        ascensionSelectHTML('seedAscension', seedAsc) +
         '<button type="button" class="btn primary wide" data-action="seedSubmit">用这个种子开一局</button>' +
-        '<div class="save-note">一个种子同时决定年兽落点和随机出现的选项；同一个种子，开局和之后的奖励顺序一样。每日守岁也可以输 <code>DAILY-20270205</code> 这样的一天。</div>';
+        '<div class="save-note">一个种子同时决定年兽落点和随机出现的选项；种子本身不带进阶，在这里选这次开局的进阶。复制出的种子链接会带上当前进阶。每日守岁也可以输 <code>DAILY-20270205</code> 这样的一天。</div>';
     } else if (tab === 'view') {
       body = '<h3>查看别人的存档</h3>' +
         '<p class="save-lead">把朋友复制的存档码粘在这里，先看他的这一局。查看不会动你的本地记录。</p>' +
@@ -432,7 +484,11 @@
   function seedSubmitFromInput() {
     var input = document.getElementById('seedInput');
     var raw = input ? input.value : '';
-    requestSeedRun(raw);
+    var ascEl = document.getElementById('seedAscension');
+    var asc = ascEl ? parseInt(ascEl.value, 10) : (S.seedAscension == null ? S.ascension : S.seedAscension);
+    asc = clamp(asc || 0, 0, C.ascensionMax);
+    S.seedAscension = asc;
+    requestSeedRun(raw, null, asc);
   }
   function viewSaveFromInput() {
     var input = document.getElementById('importSaveCode');
@@ -461,15 +517,15 @@
     var run = decoded.run, summary = decoded.summary || SH.summaryOf(null);
     var display = SH.seedDisplay(run);
     var status = run.result
-      ? '已收灯 · 第 ' + run.result.stage + ' 关'
-      : ('第 ' + run.stage + ' 关 · 福气 ' + run.score + ' · 灯 ' + run.lamps + '/3');
+      ? (run.ascension ? ascensionLabel(run.ascension) + ' · ' : '') + '已收灯 · 第 ' + run.result.stage + ' 关'
+      : ('第 ' + (run.ascension ? ascensionLabel(run.ascension) + ' · ' : '') + run.stage + ' 关 · 福气 ' + run.score + ' · 灯 ' + run.lamps + '/' + (run.maxLamps || C.maxLamps));
     var text = '<div class="save-view-head"><div class="save-view-kicker">别人的一夜 · 只读预览</div><h2>' + esc(status) + '</h2>' +
       '<div class="save-view-sub">' + (display ? esc(display.label) + ' ' + esc(display.code) : '') + ' · 守了 ' + run.turn + ' 响</div></div>' +
       snapshotBoardHTML(run) +
       '<div class="save-view-label">这一局的炮串</div>' + snapshotRingHTML(run) +
       '<div class="save-view-stats">' +
-      '<span><b>' + (summary.bestStage || 0) + '</b>最高关数</span><span><b>' + (summary.bestScore || 0) + '</b>最高福气</span><span><b>' + (summary.totalShots || 0) + '</b>总响数</span></div>' +
-      (summary.progress ? '<div class="save-view-progress">图鉴 ' + summary.progress.crackers + '/18 炮 · ' + summary.progress.charms + '/12 魔 · ' + summary.progress.levels + '/7 兽</div>' : '') +
+      '<span><b>' + (summary.bestStage || 0) + '</b>最高关数</span><span><b>' + (summary.bestScore || 0) + '</b>最高福气</span><span><b>' + (summary.bestShot || 0) + '</b>单次最多</span><span><b>' + (summary.totalShots || 0) + '</b>总响数</span></div>' +
+      (summary.progress ? '<div class="save-view-progress">图鉴 ' + summary.progress.crackers + ' 炮 · ' + summary.progress.charms + ' 魔 · ' + summary.progress.levels + ' 兽</div>' : '') +
       (run.result ? '<div class="save-note">这一局已经收灯，接过来只能看收灯页，不能接着打。</div>' : '') +
       '<div class="modal-actions"><button type="button" class="btn ghost" data-action="closeModal">只看一眼</button>' +
       '<button type="button" class="btn primary" data-action="importSave">' + (run.result ? '看他的收灯页' : '接着这一局') + '</button></div>';
@@ -484,6 +540,8 @@
     var run = SH.cleanRun(S.guestSave.run);
     if (!run) { toast('这份存档接不上。', 1800); return; }
     S.run = run;
+    S.ascension = run.ascension || 0;
+    S.seedAscension = S.ascension;
     S.screen = run.result ? 'end' : 'game';
     S.mode = modeForGame();
     S.preview = null; S.pendingChoice = null; S.animBase = null; S.animCtl = null;
@@ -541,6 +599,12 @@
     var bestRing = allBest.slice(0, 6).map(function (r) { return crackerIcon(r.id); }).join('') || '<span>还在等第一局</span>';
     if (allBest.length > 6) bestRing += '<span class="bestring-more">+' + (allBest.length - 6) + '</span>';
     var dailyDone = (S.meta.dailyPlayed || []).indexOf(todayBeijing()) >= 0;
+    var ascButtons = ASCENSION_NAMES.map(function (name, i) {
+      return '<button type="button" class="asc-btn' + (S.ascension === i ? ' active' : '') + '" data-action="setAscension" data-ascension="' + i + '" aria-pressed="' + (S.ascension === i) + '">' + esc(name) + '</button>';
+    }).join('');
+    var ascBlock = '<div class="home-ascension"><div class="asc-head"><span>开局模式</span><b>' + esc(ascensionLabel(S.ascension)) + '</b></div>' +
+      '<div class="asc-options">' + ascButtons + '</div>' +
+      '<div class="asc-desc">' + esc(ASCENSION_DESC[S.ascension] || ASCENSION_DESC[0]) + '</div></div>';
     var actions = '';
     if (hasRun) {
       actions += '<button type="button" class="btn primary big wide" data-action="continueRun">继续守岁</button>' +
@@ -561,7 +625,7 @@
       '<p class="home-gift">给 <b>' + esc(S.recipient || '你') + '</b> 的新春礼物</p>' +
       '<p class="home-pitch">点空格放鞭炮推开年兽，<br>同级相撞会变大，推出村子得福气。</p>' +
       '</div>' +
-      '<div class="home-actions">' + actions + '</div>' +
+      '<div class="home-actions">' + actions + '</div>' + ascBlock +
       '<div class="home-cover-card">' +
       '<div class="home-seal">守</div>' +
       '<div class="home-cover-photo"><img src="assets/web/lantern-wishes.jpg" alt="灯火"></div>' +
@@ -571,6 +635,7 @@
       '<div class="home-record">' +
       '<div class="record-item"><b>' + (S.meta.bestScore || 0) + '</b><span>最高福气</span></div>' +
       '<div class="record-item"><b>' + (S.meta.bestStage || '—') + '</b><span>最远关数</span></div>' +
+      '<div class="record-item"><b>' + (S.meta.bestShot || 0) + '</b><span>单次最多</span></div>' +
       '<div class="record-item"><b>' + (S.meta.totalShots || 0) + '</b><span>总响数</span></div>' +
       '<div class="record-bestring"><span>最强炮串</span>' + bestRing + '</div></div>' +
       '<div class="home-daily-note">' + (dailyDone ? '今日守岁已点过灯。' : '今日守岁：所有人同一开局与奖励顺序。') + ' · 图鉴 ' + p.crackers + '炮 / ' + p.charms + '魔</div>' +
@@ -637,33 +702,38 @@
     }).join('');
   }
   function rewardCard(choice, i) {
-    var usable = true, name, kindLabel, rarityLabel, rarityClass, icon, extra = '';
+    var offer = S.run && S.run.offer;
+    var banned = !!(offer && offer.banned === i);
+    var usable = S.run ? G.offerUsable(S.run, choice) : true;
+    var name, kindLabel, rarityLabel, rarityClass, icon, extra = '';
     if (choice.kind === 'cracker') {
       var cd = CR.defs[choice.id];
       name = cd.name; kindLabel = '鞭炮'; rarityLabel = CR.rarityLabel[cd.rarity]; rarityClass = cd.rarity;
       icon = crackerIcon(choice.id); extra = miniRange(choice.id);
     } else if (choice.kind === 'charm') {
       var hd = CH.defs[choice.id];
-      usable = S.run && G.canInstallCharm(S.run, choice.id).length > 0;
       name = hd.name; kindLabel = '附魔'; rarityLabel = CR.rarityLabel[hd.rarity]; rarityClass = hd.rarity;
       icon = charmIcon(choice.id);
+    } else if (choice.kind === 'deleteCharm') {
+      name = '拆一个附魔'; kindLabel = '操作'; rarityLabel = '拆魔'; rarityClass = 'rare';
+      icon = '<span class="charm-icon delete-icon" style="--cc:#9fb7d8" aria-hidden="true">附</span>';
     } else {
-      usable = S.run && S.run.ring.length > C.ringMin;
       name = '拆一门炮'; kindLabel = '操作'; rarityLabel = '拆炮'; rarityClass = 'rare';
       icon = '<span class="charm-icon delete-icon" style="--cc:#e07962" aria-hidden="true">拆</span>';
     }
-    return '<button type="button" class="reward-card ' + (usable ? '' : 'disabled') + '" data-offer-choice="' + i + '"' + (usable ? '' : ' disabled') + ' aria-label="' + esc(name + '，' + rarityLabel + '，点按查看效果并确认') + '">' +
+    return '<button type="button" class="reward-card ' + (usable ? '' : 'disabled') + (banned ? ' banned' : '') + '" data-offer-choice="' + i + '"' + (usable ? '' : ' disabled') + ' aria-label="' + esc(name + '，' + rarityLabel + (banned ? '，本轮封禁' : '') + '，点按查看效果并确认') + '">' +
       icon +
       '<span class="card-name">' + esc(name) + '</span>' +
       '<span class="card-kind">' + kindLabel + '</span>' +
-      '<span class="card-rarity ' + rarityClass + '">' + rarityLabel + '</span>' + extra + '</button>';
+      '<span class="card-rarity ' + rarityClass + '">' + rarityLabel + '</span>' + extra +
+      (banned ? '<span class="card-ban">封</span>' : '') + '</button>';
   }
   function renderReward() {
     if (!S.run || !S.run.offer) return '';
     var offer = S.run.offer;
     var head = offer.bonus ? '两局惜败，送你一次开局奖励' : ('第 ' + offer.stage + ' 关守住，选一样');
     var cards = offer.choices.map(rewardCard).join('');
-    var prompt = '点卡牌先看效果，再确认；也可以跳过。';
+    var prompt = '点卡牌先看效果，再确认；也可以跳过。' + (offer.banned >= 0 ? ' 本轮有 1 张被进阶封禁。' : '');
     var actions = '<div class="reward-prompt">' + prompt + '</div><button type="button" class="btn small" data-action="skipOffer">跳过</button>';
     return '<div class="reward-sheet" id="rewardSheet" role="dialog" aria-label="奖励选择">' +
       '<div class="reward-head"><b>' + esc(head) + '</b><span>选一样 · ' + (offer.bonus ? '开局追赶奖励' : '四选一') + '</span></div>' +
@@ -684,7 +754,7 @@
         if (e.type === 'lampLost') lost++;
         if (e.type === 'gameOver') over = true;
       });
-      var target = G.stageGoal(S.run.stage);
+      var target = G.stageGoal(S.run.stage, S.run.ascension);
       var newGain = pv.state.score - S.run.stageBase;
       var remain = Math.max(0, target - newGain);
       var info = '再点此格或按“确认放炮”。本响 <b>+' + gain + '</b> · 本关 <b>' + newGain + '/' + target + '</b>';
@@ -705,7 +775,8 @@
       sideNote = '<div class="side-note">' +
         '<div class="side-note-kicker">这一夜</div>' +
         (sideSeed ? '<div class="side-note-seed">种子 <b>' + esc(sideSeed.code) + '</b></div>' : '') +
-        '<div class="side-note-target">本关目标 <b>' + G.stageGoal(S.run.stage) + '</b> 福气 · 还剩 <b>' + G.remainingShots(S.run) + '</b> 响</div>' +
+        '<div class="side-note-target">本关目标 <b>' + G.stageGoal(S.run.stage, S.run.ascension) + '</b> 福气 · 还剩 <b>' + G.remainingShots(S.run) + '</b> 响</div>' +
+        (S.run.ascension ? '<div class="side-note-asc">' + esc(ascensionLabel(S.run.ascension)) + ' · ' + esc(ASCENSION_DESC[S.run.ascension]) + '</div>' : '') +
         '<ul><li>点空格先预览，再点一次或按「确认放炮」。</li><li>点炮串上的任意一门炮，看效果和附魔。</li><li>奖励卡先看效果，再按确认。</li><li>完全被挡的格不能放；点它会说明原因。</li></ul></div>';
     }
     var showSheet = S.mode === 'reward' && S.run.offer;
@@ -718,10 +789,10 @@
       '<div class="game-decor" aria-hidden="true"><img src="assets/art/house.svg" alt=""></div>' +
       '<div class="gtop"><div class="grow grow1">' +
       '<button type="button" class="icon-btn ghome-seal" data-action="goHome" aria-label="回首页">响</button>' +
-      '<div class="gtitle"><span class="gyear">第 ' + year + ' 年</span><span class="gstage">第 ' + stage + ' 关</span><small>一响守岁 · 每 5 关为一年</small></div>' +
+      '<div class="gtitle"><span class="gyear">第 ' + year + ' 年</span><span class="gstage">第 ' + stage + ' 关</span><small>一响守岁 · 每 5 关为一年' + (S.run.ascension ? ' · ' + esc(ascensionLabel(S.run.ascension)) : '') + '</small></div>' +
       '<div class="gnav"><button type="button" class="icon-btn" data-action="openSave" aria-label="种子与存档">存</button><button type="button" class="icon-btn" data-action="toggleSound" aria-label="声音">' + (S.settings.sound ? '♪' : '×') + '</button><button type="button" class="icon-btn" data-action="restart" aria-label="重开">↻</button></div></div>' +
-      '<div class="gstats"><span class="gstat lamps" aria-label="三盏灯">' + lampsHTML(st.lamps) + '</span>' +
-      '<span class="gstat stage-target"><small>本关福气</small><b>' + (st.score - st.stageBase) + '</b><i>/' + G.stageGoal(st.stage) + '</i></span>' +
+      '<div class="gstats"><span class="gstat lamps" aria-label="' + (st.maxLamps || G.maxLampsFor(st.ascension)) + ' 盏灯">' + lampsHTML(st.lamps, st.maxLamps || G.maxLampsFor(st.ascension)) + '</span>' +
+      '<span class="gstat stage-target"><small>本关福气</small><b>' + (st.score - st.stageBase) + '</b><i>/' + G.stageGoal(st.stage, st.ascension) + '</i></span>' +
       '<span class="gstat shots-left"><small>剩</small><b>' + G.remainingShots(st) + '</b><small>响</small></span>' +
       '<span class="gstat best-stage"><small>最远</small><b>' + (S.meta.bestStage || '—') + '</b><small>关</small></span></div></div>' +
       '<div class="ring-row" aria-label="炮串">' + renderRing(st) + '</div>' +
@@ -889,9 +960,9 @@
     else nextPhase();
   }
   function yearChangeText(completed) {
-    if (completed < 7) return '下一年：第 7 关起奇数关会多来一只年兽，每关目标继续 +2，最多 48。';
-    if (completed < 14) return '下一年：第 14 关起每响会来 3 只年兽，每关目标继续 +2，最多 48。';
-    return '下一年：每响 3 只年兽已就位，目标继续增长到 48；每 5 关仍补一盏灯。';
+    if (completed < 7) return '下一年：第 7 关起奇数关会多来一只年兽；每关目标 4×关数，没有上限。';
+    if (completed < 14) return '下一年：第 14 关起每响会来 3 只年兽；每关目标 4×关数，没有上限。';
+    return '下一年：每响 3 只年兽已就位；目标继续 4×关数，灯不会每 5 关恢复。';
   }
 
   /* ---------- 奖励 ---------- */
@@ -899,9 +970,13 @@
   function rewardPickHTML() {
     var p = S.rewardPick; if (!p) return '';
     var choice = null, name = '', sub = '', desc = '', range = '', icon = '', kicker = '奖励 · 先看效果', confirmText = '确认选择', need = !!p.needTarget;
+    var noSel = need && (p.target == null || (p.kind === 'deleteCharm' && p.charmIndex == null));
     if (p.kind === 'delete') {
-      name = '拆掉一门炮'; sub = '随机奖励里的拆炮选项'; desc = '从炮串里拆掉一门炮，附魔会一起消失。炮串最少保留两门。'; kicker = '拆炮 · 先看清再确认';
+      name = '拆掉一门炮'; sub = '随机奖励里的拆炮选项'; desc = '从炮串里拆掉一门炮，附魔会一起消失。炮串最少保留两门；空炮不能拆。'; kicker = '拆炮 · 先看清再确认';
       confirmText = '确认拆掉'; icon = '<span class="reward-pick-seal">拆</span>';
+    } else if (p.kind === 'deleteCharm') {
+      name = '拆掉一个附魔'; sub = '随机奖励里的拆附魔选项'; desc = '从任意一门炮上拆掉一个附魔，不会拆炮。'; kicker = '拆附魔 · 先看清再确认';
+      confirmText = '确认拆掉'; icon = '<span class="reward-pick-seal">附</span>';
     } else {
       choice = S.run.offer && S.run.offer.choices[p.choiceIndex];
       if (!choice) return '';
@@ -917,45 +992,74 @@
     }
     var targets = '';
     if (need) {
-      var ids = [];
-      if (p.kind === 'charm') ids = G.canInstallCharm(S.run, p.id);
-      else for (var i = 0; i < S.run.ring.length; i++) ids.push(i);
-      targets = '<h3>选择目标' + (p.target != null ? '' : ' · 还没选') + '</h3><div class="reward-targets">' + ids.map(function (idx) {
-        var item = S.run.ring[idx], cd = CR.defs[item.id];
-        var marks = (item.charms || []).map(function (id) { var c = CH.defs[id]; return '<span class="ring-charm" style="--charm-c:' + (c ? c.color : '#e6bd77') + '">' + esc(c ? c.short : '?') + '</span>'; }).join('');
-        return '<button type="button" class="reward-target-option' + (p.target === idx ? ' selected' : '') + '" data-action="pickRewardTarget" data-target="' + idx + '">' +
-          crackerIcon(item.id) + '<span class="rt-text"><b>' + esc(cd ? cd.name : '炮') + '</b><small>第 ' + (idx + 1) + ' 位' + (marks ? ' · ' + marks : '') + '</small></span>' +
-          '<span class="rt-mark">' + (p.target === idx ? '再点确认' : rewardTargetMark(p.kind)) + '</span></button>';
-      }).join('') + '</div>';
+      if (p.kind === 'deleteCharm') {
+        var charmTargets = [];
+        S.run.ring.forEach(function (item, ri) {
+          (item.charms || []).forEach(function (id, ci) {
+            var c = CH.defs[id];
+            var cd = CR.defs[item.id];
+            var sel = p.target === ri && p.charmIndex === ci;
+            charmTargets.push('<button type="button" class="reward-target-option' + (sel ? ' selected' : '') + '" data-action="pickRewardTarget" data-target="' + ri + '" data-charm="' + ci + '">' +
+              crackerIcon(item.id) + '<span class="rt-text"><b>' + esc(c ? c.name : id) + '</b><small>第 ' + (ri + 1) + ' 位 · ' + esc(cd ? cd.name : '炮') + '</small></span>' +
+              '<span class="rt-mark">' + (sel ? '再点确认' : '拆掉') + '</span></button>');
+          });
+        });
+        targets = '<h3>选择要拆的附魔' + (p.target == null ? ' · 还没选' : '') + '</h3><div class="reward-targets">' + charmTargets.join('') + '</div>';
+      } else {
+        var ids = [];
+        if (p.kind === 'charm') ids = G.canInstallCharm(S.run, p.id);
+        else ids = G.deletableRingIndexes(S.run);
+        targets = '<h3>选择目标' + (p.target != null ? '' : ' · 还没选') + '</h3><div class="reward-targets">' + ids.map(function (idx) {
+          var item = S.run.ring[idx], cd = CR.defs[item.id];
+          var marks = (item.charms || []).map(function (id) { var c = CH.defs[id]; return '<span class="ring-charm" style="--charm-c:' + (c ? c.color : '#e6bd77') + '">' + esc(c ? c.short : '?') + '</span>'; }).join('');
+          return '<button type="button" class="reward-target-option' + (p.target === idx ? ' selected' : '') + '" data-action="pickRewardTarget" data-target="' + idx + '">' +
+            crackerIcon(item.id) + '<span class="rt-text"><b>' + esc(cd ? cd.name : '炮') + '</b><small>第 ' + (idx + 1) + ' 位' + (marks ? ' · ' + marks : '') + '</small></span>' +
+            '<span class="rt-mark">' + (p.target === idx ? '再点确认' : rewardTargetMark(p.kind)) + '</span></button>';
+        }).join('') + '</div>';
+      }
     }
-    var hint = need ? (p.target == null ? '先在上面点选一个目标；再点一次选中的目标，或按“确认”，才会生效。' : '已选好目标。再点它一次，或按“' + confirmText + '”，才会生效。') : '看完效果后按“' + confirmText + '”才会生效，点“返回”不会选它。';
+    var hint = need ? (p.kind === 'deleteCharm' ? (noSel ? '先点选一个附魔；再点一次选中的附魔，或按“确认”，才会生效。' : '已选好附魔。再点它一次，或按“' + confirmText + '”，才会生效。') : (p.target == null ? '先在上面点选一个目标；再点一次选中的目标，或按“确认”，才会生效。' : '已选好目标。再点它一次，或按“' + confirmText + '”，才会生效。')) : '看完效果后按“' + confirmText + '”才会生效，点“返回”不会选它。';
     return '<div class="reward-pick">' +
       '<div class="reward-pick-kicker">' + esc(kicker) + '</div>' +
       '<div class="detail-head">' + icon + '<div><h2>' + esc(name) + '</h2><div class="detail-sub">' + esc(sub) + '</div></div></div>' +
       '<div class="detail-desc">' + esc(desc) + '</div>' + range + targets +
       '<div class="reward-pick-hint">' + esc(hint) + '</div>' +
       '<div class="modal-actions"><button type="button" class="btn ghost" data-action="closeModal">返回</button>' +
-      '<button type="button" class="btn primary" data-action="confirmReward"' + (need && p.target == null ? ' disabled' : '') + '>' + confirmText + '</button></div></div>';
+      '<button type="button" class="btn primary" data-action="confirmReward"' + (noSel ? ' disabled' : '') + '>' + confirmText + '</button></div></div>';
   }
   function openRewardChoice(index) {
     if (!S.run || !S.run.offer || S.mode !== 'reward') return;
     if (Date.now() < S.rewardGuardUntil) return;
     if (S.rewardPick) return;
     var choice = S.run.offer.choices[index]; if (!choice) return;
-    if (choice.kind === 'charm' && G.canInstallCharm(S.run, choice.id).length === 0) { toast('这枚附魔现在没有地方可装。'); return; }
-    if (choice.kind === 'delete' && S.run.ring.length <= C.ringMin) { toast('炮串不能再拆了，最少保留两门。'); return; }
+    if (!G.offerUsable(S.run, choice)) {
+      if (S.run.offer.banned === index) toast('这张被进阶 3 随机封禁了。');
+      else if (choice.kind === 'cracker') toast('炮串已经到进阶 2 的 6 门上限，装不进新炮了。');
+      else if (choice.kind === 'delete') toast('炮串不能再拆了，最少保留两门；空炮也不能拆。');
+      else if (choice.kind === 'deleteCharm') toast('当前没有可拆的附魔。');
+      else toast('这枚附魔现在没有地方可装。');
+      return;
+    }
     S.rewardPick = {
-      kind: choice.kind, choiceIndex: index, id: choice.id, target: null,
-      needTarget: choice.kind === 'delete' || choice.kind === 'charm'
+      kind: choice.kind, choiceIndex: index, id: choice.id, target: null, charmIndex: null,
+      needTarget: choice.kind === 'delete' || choice.kind === 'charm' || choice.kind === 'deleteCharm'
     };
     SND.play('click');
     openModal(rewardPickHTML());
   }
-  function pickRewardTarget(index) {
+  function pickRewardTarget(index, charmIndex) {
     if (!S.rewardPick || !S.rewardPick.needTarget || !S.run || !S.run.ring[index]) return;
-    var same = S.rewardPick.target === index;
-    S.rewardPick.target = index;
-    if (same) { SND.play('click'); confirmReward(); return; }
+    var p = S.rewardPick;
+    if (p.kind === 'deleteCharm') {
+      if (charmIndex == null) return;
+      var same = p.target === index && p.charmIndex === charmIndex;
+      p.target = index; p.charmIndex = charmIndex;
+      if (same) { SND.play('click'); confirmReward(); return; }
+      SND.play('click'); openModal(rewardPickHTML()); return;
+    }
+    var same2 = p.target === index;
+    p.target = index; p.charmIndex = null;
+    if (same2) { SND.play('click'); confirmReward(); return; }
     SND.play('click');
     openModal(rewardPickHTML());
   }
@@ -963,11 +1067,13 @@
     if (!S.rewardPick || !S.run || !S.run.offer) return;
     var p = S.rewardPick, r;
     if (p.needTarget && p.target == null) return;
+    if (p.kind === 'deleteCharm' && p.charmIndex == null) return;
     if (p.kind === 'cracker') r = G.applyOffer(S.run, p.choiceIndex);
+    else if (p.kind === 'deleteCharm') r = G.applyOffer(S.run, p.choiceIndex, p.target, p.charmIndex);
     else r = G.applyOffer(S.run, p.choiceIndex, p.target);
-    if (!r.ok) { toast(p.kind === 'charm' ? '这个位置装不上。' : (p.kind === 'delete' ? '这一门现在拆不了。' : '这一次没选成。')); return; }
+    if (!r.ok) { toast(p.kind === 'charm' ? '这个位置装不上。' : (p.kind === 'delete' ? '这一门现在拆不了。' : (p.kind === 'deleteCharm' ? '这个附魔现在拆不了。' : '这一次没选成。'))); return; }
     if (p.kind === 'charm') CDX.onCharmInstall(S.meta, p.id);
-    var message = (p.kind === 'delete') ? '拆掉了，附魔也一起消失。' : (p.kind === 'charm' ? '附魔装上了。' : '新炮进了炮串。');
+    var message = (p.kind === 'delete') ? '拆掉了，附魔也一起消失。' : (p.kind === 'deleteCharm' ? '附魔拆掉了。' : (p.kind === 'charm' ? '附魔装上了。' : '新炮进了炮串。'));
     S.rewardPick = null;
     closeModal();
     finishReward(message);
@@ -988,8 +1094,11 @@
     });
   }
   /* ---------- 开新局/重开 ---------- */
-  function startRun(mode, date, seed) {
+  function startRun(mode, date, seed, ascension) {
     mode = mode || 'endless';
+    var asc = (ascension == null) ? (S.ascension || 0) : ascension;
+    asc = clamp(parseInt(asc, 10) || 0, 0, C.ascensionMax);
+    S.ascension = asc;
     if (mode === 'daily') date = date || todayBeijing();
     var seedInfo = null;
     if (mode !== 'daily' && seed) {
@@ -1013,7 +1122,7 @@
       var pair = SH.parseSeed(code);
       seeds = { spawn: pair.seedSpawn, offer: pair.seedOffer };
     }
-    var run = G.createState({ seedSpawn: seeds.spawn, seedOffer: seeds.offer, mode: mode, date: date || null, bonusReward: bonus });
+    var run = G.createState({ seedSpawn: seeds.spawn, seedOffer: seeds.offer, mode: mode, date: date || null, bonusReward: bonus, ascension: asc });
     S.run = run; S.screen = 'game'; S.preview = null; S.pendingChoice = null; S.animBase = null; S.animCtl = null;
     S.phaseSkip = null; S.pendingOut = null; S.queuedCell = null; S.mode = run.offer ? 'reward' : 'idle';
     S.rewardGuardUntil = run.offer ? Date.now() + C.durations.rewardGuardMs : 0;
@@ -1028,22 +1137,37 @@
   }
   function requestRun(mode) {
     if (S.run && !S.run.result) {
-      openConfirm('开始新的一局？', '当前这一局会被放下，本地记录和图鉴会保留。', function () { closeModal(); startRun(mode, mode === 'daily' ? todayBeijing() : null); });
+      openConfirm('开始新的一局？', '当前这一局会被放下，本地记录和图鉴会保留；新局使用「' + ascensionLabel(S.ascension) + '」。', function () { closeModal(); startRun(mode, mode === 'daily' ? todayBeijing() : null); });
     } else startRun(mode, mode === 'daily' ? todayBeijing() : null);
   }
   function requestRestart() {
+    if (!S.run || S.run.result) return;
+    if (S.mode === 'anim') return;
+    openConfirm('重开这一局？', '当前这一夜会立刻按失败结算并进入收灯画面，不会直接开新局；结算后可以选同种子重开或再来一局。', function () {
+      closeModal();
+      var run = S.run;
+      var r = G.abandon(run);
+      if (!r.ok) return;
+      S.preview = null; S.rewardPick = null; S.pendingChoice = null; S.mode = 'gameover';
+      S.screen = 'end';
+      var out = CDX.onEvents(S.meta, run, [{ type: 'gameOver', reason: 'restart', stage: run.stage, shots: run.turn, fortune: run.score, maxShot: (run.stats && run.stats.maxShot) || 0 }]);
+      saveApp(); render(); handleOut(out);
+    });
+  }
+  function retrySameRun() {
     if (!S.run) return;
     var mode = S.run.mode || 'endless', date = S.run.date || (mode === 'daily' ? todayBeijing() : null);
     var seed = mode === 'daily' ? null : { seedSpawn: S.run.seedSpawn, seedOffer: S.run.seedOffer };
-    openConfirm('重开这一局？', '当前进度会丢掉，仍用同一组种子重来。要重开，再点一次“确定”。', function () { closeModal(); startRun(mode, date, seed); });
+    startRun(mode, date, seed, S.run.ascension || 0);
   }
   function againRun() {
     if (!S.run) { startRun('endless', null); return; }
     var mode = S.run.mode || 'endless', date = mode === 'daily' ? (S.run.date || todayBeijing()) : todayBeijing();
-    startRun(mode, mode === 'daily' ? date : null);
+    startRun(mode, mode === 'daily' ? date : null, null, S.run.ascension);
   }
   function continueRun() {
     if (!S.run) return;
+    S.ascension = S.run.ascension || 0;
     S.screen = S.run.result ? 'end' : 'game';
     S.mode = S.screen === 'game' ? modeForGame() : 'gameover';
     S.rewardGuardUntil = (S.run.offer ? Date.now() + C.durations.rewardGuardMs : 0);
@@ -1133,7 +1257,7 @@
     var html = '';
     if (kind === 'cracker') {
       var d = CR.defs[id], seen = S.meta.seenCrackers[id]; if (!seen) return;
-      html = '<div class="detail-head">' + crackerIcon(id) + '<div><h2>' + esc(d.name) + '</h2><div class="detail-sub">' + CR.rarityLabel[d.rarity] + ' · 用过 ' + (S.meta.crackerUses[id] || 0) + ' 次 · 旧版参考 ' + d.rate + '%</div></div></div>' +
+      html = '<div class="detail-head">' + crackerIcon(id) + '<div><h2>' + esc(d.name) + '</h2><div class="detail-sub">' + CR.rarityLabel[d.rarity] + ' · 用过 ' + (S.meta.crackerUses[id] || 0) + ' 次 · 模拟参考 ' + (d.rate >= 0 ? '+' : '') + d.rate + '</div></div></div>' +
         '<div class="detail-desc">' + esc(d.desc) + '</div>' + rangeGrid(id) +
         '<div class="detail-note">图示从爆点开始的作用点示意；实际以棋盘边界、等级与当时局面为准。' + (id === 'yingzi' ? ' 影子炮默认重放摔炮。' : '') + '</div>';
     } else if (kind === 'charm') {
@@ -1158,19 +1282,22 @@
   function renderEnd() {
     if (!S.run || !S.run.result) { S.screen = 'home'; render(); return; }
     var r = S.run.result;
-    var reason = r.reason === 'crowded' ? '年兽把棋盘挤满，最后一盏灯也灭了。' : (r.reason === 'stuck' ? '所有空格都被挡住，最后一盏灯也灭了。' : '这一关的福气没达到目标，最后一盏灯灭了。');
+    var isRestart = r.reason === 'restart';
+    var reason = isRestart ? '你选择了重开，这一夜按失败结算，提前收灯。' : (r.reason === 'crowded' ? '年兽把棋盘挤满，最后一盏灯也灭了。' : (r.reason === 'stuck' ? '所有空格都被挡住，最后一盏灯也灭了。' : '这一关的福气没达到目标，最后一盏灯灭了。'));
     var ring = (S.run.ring || []).map(function (x) { return crackerIcon(x.id); }).join('');
     document.getElementById('screen-end').innerHTML =
       '<div class="end-card">' +
-      '<div class="end-kicker">收灯 · 2027</div>' +
+      '<div class="end-kicker">' + (isRestart ? '失败结算 · 中途重开' : '收灯 · 2027') + '</div>' +
       '<div class="end-head"><div><h2>这一夜，守到这里</h2><p class="end-reason">' + esc(reason) + '</p></div><img class="end-beast" src="assets/art/xi.svg" alt=""></div>' +
       '<div class="end-big"><b>' + r.stage + '</b><span>守到第几关</span></div>' +
       '<div class="end-date">' + esc((S.run.mode === 'daily' ? '今日守岁 · ' : '守岁夜 · ') + dateCN(S.run.date || todayBeijing())) + '</div>' +
-      '<div class="end-lamps">' + lampsHTML(0) + '</div>' +
+      '<div class="end-lamps">' + lampsHTML(0, (S.run && S.run.maxLamps) || C.maxLamps) + '</div>' +
       '<div class="end-stats"><div class="end-stat"><b>' + r.fortune + '</b><span>福气</span></div><div class="end-stat"><b>' + r.shots + '</b><span>守到第几响</span></div><div class="end-stat"><b>' + r.maxShot + '</b><span>最强一响</span></div></div>' +
       '<div class="end-ring"><span>这一夜的炮串</span>' + ring + '</div>' +
-      '<p class="best-line">最远关数 ' + (S.meta.bestStage || r.stage) + ' · 最高福气 ' + (S.meta.bestScore || 0) + ' · ' + (r.shots > 0 ? '守了 ' + r.shots + ' 响' : '刚刚开始') + '</p>' +
-      '<div class="end-actions"><button type="button" class="btn primary big wide" data-action="againRun">再来一局</button><button type="button" class="btn" data-action="openLetter">读信</button><button type="button" class="btn" data-action="goHome">回首页</button></div>' +
+      '<p class="best-line">最远关数 ' + (S.meta.bestStage || r.stage) + ' · 最高福气 ' + (S.meta.bestScore || 0) + ' · 单次最多 ' + (S.meta.bestShot || 0) + ' · ' + (r.shots > 0 ? '守了 ' + r.shots + ' 响' : '刚刚开始') + '</p>' +
+      '<div class="end-actions">' + (isRestart ? '<button type="button" class="btn primary big wide" data-action="retrySameRun">重开本局（同种子）</button>' : '') +
+        '<button type="button" class="btn' + (isRestart ? '' : ' primary big wide') + '" data-action="againRun">再来一局</button>' +
+        '<button type="button" class="btn" data-action="openLetter">读信</button><button type="button" class="btn" data-action="goHome">回首页</button></div>' +
       '<button type="button" class="btn ghost wide end-share" data-action="shareRun">复制这一夜</button>' +
       '<p class="end-motto">灯灭了也没关系。天亮以后，我们再把第一盏点上。</p></div>';
   }
@@ -1219,6 +1346,7 @@
     if (name === 'startDaily') { requestRun('daily'); return true; }
     if (name === 'continueRun') { closeModal(); continueRun(); return true; }
     if (name === 'restart') { requestRestart(); return true; }
+    if (name === 'retrySameRun') { closeModal(); retrySameRun(); return true; }
     if (name === 'againRun') { closeModal(); againRun(); return true; }
     if (name === 'openLetter') { closeModal(); openLetter(S.screen); return true; }
     if (name === 'openCodex') { closeModal(); openCodex(S.screen); return true; }
@@ -1231,7 +1359,7 @@
     }
     if (name === 'copySeedLink') {
       var sl = SH.seedDisplay(S.run); if (!sl) { toast('还没有正在进行的局。'); return true; }
-      copyText(seedLink(sl.code), '种子链接已复制。'); return true;
+      copyText(seedLink(sl.code, S.run && S.run.ascension), '种子链接已复制。'); return true;
     }
     if (name === 'seedSubmit') { seedSubmitFromInput(); return true; }
     if (name === 'viewSave') { viewSaveFromInput(); return true; }
@@ -1308,7 +1436,8 @@
         openCodexItem(actionEl.dataset.kind, actionEl.dataset.kind === 'beast' ? actionEl.dataset.id : actionEl.dataset.id);
         return;
       }
-      if (name === 'pickRewardTarget') { pickRewardTarget(+actionEl.dataset.target); return; }
+      if (name === 'setAscension') { S.ascension = clamp(parseInt(actionEl.dataset.ascension, 10) || 0, 0, C.ascensionMax); render(); return; }
+      if (name === 'pickRewardTarget') { pickRewardTarget(+actionEl.dataset.target, actionEl.dataset.charm == null ? null : +actionEl.dataset.charm); return; }
       if (name === 'saveTab') { S.saveTab = actionEl.dataset.saveTab || 'seed'; openSaveModal(); return; }
       if (dispatchAction(name)) return;
     }
@@ -1342,6 +1471,9 @@
   function bindEvents() {
     document.addEventListener('click', onClick, false);
     document.addEventListener('pointerdown', onPointerDown, true);
+    document.addEventListener('change', function (e) {
+      if (e.target && e.target.id === 'seedAscension') S.seedAscension = clamp(parseInt(e.target.value, 10) || 0, 0, C.ascensionMax);
+    });
     document.addEventListener('visibilitychange', function () {
       var hidden = document.hidden;
       document.body.classList.toggle('app-paused', hidden);

@@ -58,15 +58,15 @@ test('new, daily and legacy runs get readable seed labels', () => {
 test('save code round-trips board, ring, seed and summary', () => {
   const st = G.createState({ seedSpawn: 'save-s', seedOffer: 'save-o' });
   st.turn = 3; st.score = 8; st.stageBase = 0;
-  const m = CDX.createMeta(); m.bestStage = 5; m.bestScore = 61; m.totalShots = 28; m.bestRing = [{ id: 'shuai', charms: ['fu'] }];
+  const m = CDX.createMeta(); m.bestStage = 5; m.bestScore = 61; m.bestShot = 44; m.totalShots = 28; m.bestRing = [{ id: 'shuai', charms: ['fu'] }];
   const code = SH.encodeSave(st, m);
   ok(/^YXSS-SAVE-[A-Za-z0-9_-]+$/.test(code));
   const d = SH.decodeSave(code);
   ok(d.ok, d.error);
   eq(d.run.turn, 3); eq(d.run.score, 8); eq(d.run.seedSpawn, 'save-s');
   eq(d.run.board, st.board); eq(d.run.ring, st.ring);
-  eq(d.summary.bestStage, 5); eq(d.summary.bestScore, 61);
-  eq(d.summary.progress.crackers, '0/18');
+  eq(d.summary.bestStage, 5); eq(d.summary.bestScore, 61); eq(d.summary.bestShot, 44);
+  eq(d.summary.progress.crackers, '0/29');
 });
 
 test('save codes preserve an offer and a result', () => {

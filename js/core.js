@@ -19,10 +19,34 @@
   function xOf(c) { return c % B; }
   function yOf(c) { return Math.floor(c / B); }
   function cellOf(x, y) { return y * B + x; }
+  function isEdge(cell) { var x = xOf(cell), y = yOf(cell); return x === 0 || x === B - 1 || y === 0 || y === B - 1; }
   function nbh(cell, dx, dy) { var x = xOf(cell) + dx, y = yOf(cell) + dy; return inBoard(x, y) ? cellOf(x, y) : -1; }
   function sign(v) { return v > 0 ? 1 : (v < 0 ? -1 : 0); }
   function levelFortune(level) { return Math.pow(C.fortuneBase, level - 1); }
-  function stageGoal(stage) { return Math.min(C.goalCap, C.goalBase + C.goalPerStage * stage); }
+  function mergeFortune(level) { return Math.pow(C.mergeFortuneBase, level - 1); }
+  function mergeNextLevel(ctx, fromLevel) {
+    return Math.min(C.maxLevel, fromLevel + (has(ctx.charms, 'shenghua') ? 2 : 1));
+  }
+  function stageGoal(stage, ascension) { return Math.round((C.goalBase + C.goalPerStage * stage) * ((ascension || 0) >= 1 ? C.ascensionGoalMult : 1)); }
+  function ringMaxFor(ascension) { return Infinity; }
+  function shotsPerStageFor(ascension) { return (ascension || 0) >= 2 ? C.ascensionShotsPerStage : C.shotsPerStage; }
+  function maxLampsFor(ascension) { return (ascension || 0) >= 4 ? C.ascensionLamps : C.maxLamps; }
+  function startRing(ascension) {
+    var ids = C.ringStart.slice();
+    if ((ascension || 0) >= 5) ids[ids.length - 1] = 'kong';
+    return ids.map(function (id) { return { id: id, charms: [] }; });
+  }
+  function canDeleteRingItem(item) { return !!item && item.id !== 'kong'; }
+  function deletableRingIndexes(state) {
+    var out = [];
+    for (var i = 0; i < state.ring.length; i++) if (canDeleteRingItem(state.ring[i])) out.push(i);
+    return out;
+  }
+  function installedCharmCount(state) {
+    var n = 0;
+    for (var i = 0; i < state.ring.length; i++) n += (state.ring[i].charms || []).length;
+    return n;
+  }
   function spawnCount(stage) {
     var s = C.stageSpawn;
     if (stage <= s.earlyUntil) return s.early;
@@ -57,26 +81,36 @@
     var charms = pickDistinctOffers(state, allowed(CH.order, CH.defs), C.offer.charms, CH.defs);
     var choices = crackers.map(function (id) { return { kind: 'cracker', id: id }; })
       .concat(charms.map(function (id) { return { kind: 'charm', id: id }; }));
-    if (state.ring.length > C.ringMin && R.next(state.rng, 'offer') < C.offer.deleteChance) {
-      // 约一半奖励会把最后一张附魔换成「拆一门炮」，它也是随机选项之一。
-      choices[choices.length - 1] = { kind: 'delete', id: 'delete' };
+    var canDelCracker = state.ring.length > C.ringMin && deletableRingIndexes(state).length > 0;
+    var canDelCharm = installedCharmCount(state) > 0;
+    if ((canDelCracker || canDelCharm) && R.next(state.rng, 'offer') < C.offer.deleteChance) {
+      // 约一半奖励会把最后一张附魔换成随机的拆炮 / 拆附魔卡，它们都是四选一里的随机选项。
+      var pickCrackerDelete = R.next(state.rng, 'offer') < 0.5;
+      if (pickCrackerDelete && !canDelCracker) pickCrackerDelete = false;
+      if (!pickCrackerDelete && !canDelCharm) pickCrackerDelete = true;
+      if (pickCrackerDelete && canDelCracker) choices[choices.length - 1] = { kind: 'delete', id: 'delete' };
+      else if (canDelCharm) choices[choices.length - 1] = { kind: 'deleteCharm', id: 'deleteCharm' };
     }
-    return { choices: choices, stage: completedStage, bonus: !!bonus };
+    var banned = (state.ascension || 0) >= 3 ? Math.floor(R.next(state.rng, 'offer') * choices.length) : -1;
+    return { choices: choices, stage: completedStage, bonus: !!bonus, banned: banned };
   }
 
   function createState(opts) {
     opts = opts || {};
     var seedSpawn = opts.seedSpawn != null ? String(opts.seedSpawn) : 'seed-spawn';
     var seedOffer = opts.seedOffer != null ? String(opts.seedOffer) : 'seed-offer';
+    var ascension = Math.max(0, Math.min(C.ascensionMax, parseInt(opts.ascension, 10) || 0));
+    var maxLamps = maxLampsFor(ascension);
+    var ring = startRing(ascension);
     var state = {
       version: C.version,
       seedSpawn: seedSpawn, seedOffer: seedOffer,
       rng: R.initial(seedSpawn, seedOffer),
-      mode: opts.mode || 'endless', date: opts.date || null,
-      board: new Array(N).fill(0), next: [],
-      turn: 0, score: 0, stage: 1, stageBase: 0, lamps: C.startLamps,
-      ring: C.ringStart.map(function (id) { return { id: id, charms: [] }; }),
-      index: 0, lastCracker: C.ringStart[0], doubleNext: false, allowBlocked: false,
+      mode: opts.mode || 'endless', date: opts.date || null, ascension: ascension,
+      board: new Array(N).fill(0), next: [], nextTwo: 0,
+      turn: 0, score: 0, stage: 1, stageBase: 0, lamps: maxLamps, maxLamps: maxLamps, maxMerged: 0,
+      ring: ring,
+      index: 0, lastCracker: ring[0].id, doubleNext: false, allowBlocked: false,
       offer: null, result: null,
       stats: { maxShot: 0, totalExits: 0 }
     };
@@ -96,8 +130,8 @@
 
   /* ---------- 状态查询 ---------- */
   function isPlaying(state) { return !state.result && !state.offer; }
-  function shotsThisStage(state) { return state.turn % C.shotsPerStage; }
-  function remainingShots(state) { return C.shotsPerStage - shotsThisStage(state); }
+  function shotsThisStage(state) { return state.turn % shotsPerStageFor(state.ascension); }
+  function remainingShots(state) { return shotsPerStageFor(state.ascension) - shotsThisStage(state); }
   function stageGain(state) { return state.score - state.stageBase; }
   function currentRing(state) { return state.ring[state.index] || state.ring[0]; }
   function canInstallCharm(state, id) {
@@ -107,8 +141,10 @@
   }
   function offerUsable(state, choice) {
     if (!choice) return false;
+    if (state.offer && state.offer.banned === state.offer.choices.indexOf(choice)) return false;
     if (choice.kind === 'cracker') return true;
-    if (choice.kind === 'delete') return state.ring.length > C.ringMin;
+    if (choice.kind === 'delete') return state.ring.length > C.ringMin && deletableRingIndexes(state).length > 0;
+    if (choice.kind === 'deleteCharm') return installedCharmCount(state) > 0;
     return canInstallCharm(state, choice.id).length > 0;
   }
 
@@ -124,11 +160,14 @@
   }
   function recordExit(ctx, o) {
     var amount = exitFortune(ctx, o.level);
+    if (has(ctx.charms, 'zhenzhai') && o.level >= 2) amount += 5;
     addScore(ctx, amount);
+    ctx.exitAmountTotal = (ctx.exitAmountTotal || 0) + amount;
     ctx.totalExits++;
     if (ctx.effectActive) ctx.effectExits++;
     if (ctx.source === 'main') ctx.mainExits++;
     else if (ctx.source === 'mirror') ctx.mirrorExits++;
+    else if (ctx.source === 'charm') ctx.charmExits++;
     else if (ctx.source === 'sweep') ctx.sweepExits++;
     ctx.events.push({
       type: 'exit', from: o.from, cell: o.from, level: o.level, amount: amount,
@@ -141,9 +180,12 @@
   }
   function recordMerge(ctx, o) {
     var newLevel = Math.min(C.maxLevel, o.level);
-    ctx.events.push({ type: 'merge', from: o.from, cell: o.cell, fromLevel: o.fromLevel, level: newLevel, path: o.path || [o.from, o.cell], method: o.method, source: ctx.source, seq: mark(ctx) });
+    if (newLevel > (ctx.state.maxMerged || 0)) ctx.state.maxMerged = newLevel;
+    var base = mergeFortune(newLevel);
+    if (base > 0) addScore(ctx, base);
+    ctx.events.push({ type: 'merge', from: o.from, cell: o.cell, fromLevel: o.fromLevel, level: newLevel, amount: base, path: o.path || [o.from, o.cell], method: o.method, source: ctx.source, seq: mark(ctx) });
     ctx.mergeCount++;
-    if (has(ctx.charms, 'tanchi') && ctx.effectActive) {
+    if (has(ctx.charms, 'tanchi')) {
       var bonus = levelFortune(o.fromLevel);
       addScore(ctx, bonus);
       ctx.events.push({ type: 'bonus', id: 'tanchi', amount: bonus, cell: o.cell, source: ctx.source });
@@ -174,8 +216,9 @@
         continue;
       }
       if (obs === L && L < C.maxLevel) {
-        board[cur] = 0; board[t] = L + 1;
-        recordMerge(ctx, { from: start, cell: t, fromLevel: L, level: L + 1, method: 'push', path: path.concat([t]) });
+        var ml = mergeNextLevel(ctx, L);
+        board[cur] = 0; board[t] = ml;
+        recordMerge(ctx, { from: start, cell: t, fromLevel: L, level: ml, method: 'push', path: path.concat([t]) });
         return 'merge';
       }
       // 同级到顶不再变大，或不同级但没有硬推：停住。
@@ -186,7 +229,15 @@
       // 发生连锁硬推后，本次推动只前进这一格。
       break;
     }
-    if (result === 'moved') { recordMove(ctx, { from: start, to: cur, level: L, method: 'push', path: path }); return 'moved'; }
+    if (result === 'moved') {
+      if (has(ctx.charms, 'menkan') && L === 1 && isEdge(cur)) {
+        board[cur] = 0;
+        recordExit(ctx, { from: start, level: L, method: 'menkan', path: path });
+        return 'exit';
+      }
+      recordMove(ctx, { from: start, to: cur, level: L, method: 'push', path: path });
+      return 'moved';
+    }
     recordBlocked(ctx, { cell: start, level: L, method: 'push', reason: 'blocked' });
     return 'blocked';
   }
@@ -197,8 +248,9 @@
     if (t < 0) { recordBlocked(ctx, { cell: cell, level: L, method: 'pull', reason: 'edge' }); return; }
     if (!board[t]) { board[cell] = 0; board[t] = L; recordMove(ctx, { from: cell, to: t, level: L, method: 'pull', path: [cell, t] }); return; }
     if (board[t] === L && L < C.maxLevel) {
-      board[cell] = 0; board[t] = L + 1;
-      recordMerge(ctx, { from: cell, cell: t, fromLevel: L, level: L + 1, method: 'pull', path: [cell, t] });
+      var ml = mergeNextLevel(ctx, L);
+      board[cell] = 0; board[t] = ml;
+      recordMerge(ctx, { from: cell, cell: t, fromLevel: L, level: ml, method: 'pull', path: [cell, t] });
       return;
     }
     recordBlocked(ctx, { cell: cell, level: L, method: 'pull', reason: board[t] === L ? 'max' : 'different' });
@@ -234,11 +286,14 @@
   function shapeOps(ctx, offsets, mode, opts) {
     opts = opts || {};
     var list = offsets.map(function (o) { return { dx: o[0], dy: o[1] }; });
-    if (opts.expand !== false && has(ctx.charms, 'kuoquan')) {
+    if (has(ctx.charms, 'yuanquan')) {
       offsets.forEach(function (o) { list.push({ dx: o[0] * 2, dy: o[1] * 2 }); });
     }
     if (opts.far !== false && has(ctx.charms, 'yuanxiang')) {
       list.forEach(function (o) { o.dx *= 2; o.dy *= 2; });
+    }
+    if (ctx.reachBonus) {
+      list.forEach(function (o) { if (o.dx) o.dx += sign(o.dx); if (o.dy) o.dy += sign(o.dy); });
     }
     var seen = {}, uniq = [];
     list.forEach(function (o) {
@@ -278,7 +333,7 @@
       down.sort(function (a, c) { return c.dist - a.dist; });
       list = up.concat(down);
     }
-    var maxSteps = has(ctx.charms, 'chongxiang') ? 2 : 1, hard = has(ctx.charms, 'yingtui');
+    var maxSteps = (has(ctx.charms, 'chongxiang') ? 2 : 1) + (ctx.reachBonus || 0), hard = has(ctx.charms, 'yingtui');
     list.forEach(function (o) { if (ctx.board[o.cell]) pushBeast(ctx, o.cell, o.dx, o.dy, { steps: maxSteps, hard: hard }); });
   }
 
@@ -335,6 +390,193 @@
     for (var j = 0; j < OUTER.length; j++) ctx.board[OUTER[(j + 1) % OUTER.length]] = old[j];
   }
 
+  function cellsFromOffsets(ctx, offsets) {
+    var seen = {}, out = [];
+    offsets.forEach(function (o) {
+      var x = xOf(ctx.blast) + o[0], y = yOf(ctx.blast) + o[1];
+      if (!inBoard(x, y)) return;
+      var c = cellOf(x, y); if (!seen[c]) { seen[c] = 1; out.push(c); }
+    });
+    return out;
+  }
+  function rowCells(ctx) { var y = yOf(ctx.blast), a = []; for (var x = 0; x < B; x++) a.push(cellOf(x, y)); return a; }
+  function colCells(ctx) { var x = xOf(ctx.blast), a = []; for (var y = 0; y < B; y++) a.push(cellOf(x, y)); return a; }
+  function rowColCells(ctx) {
+    var seen = {}, out = [];
+    rowCells(ctx).concat(colCells(ctx)).forEach(function (c) { if (c !== ctx.blast && !seen[c]) { seen[c] = 1; out.push(c); } });
+    return out;
+  }
+  function lowestLevelIn(ctx, cells) {
+    var min = Infinity;
+    cells.forEach(function (c) { var L = ctx.board[c]; if (L > 0 && L < min) min = L; });
+    return min === Infinity ? 0 : min;
+  }
+  function highestLevelIn(ctx, cells) {
+    var max = 0;
+    cells.forEach(function (c) { var L = ctx.board[c]; if (L > max) max = L; });
+    return max;
+  }
+  function recordRotate(ctx, o) {
+    ctx.events.push({ type: 'rotate', from: o.from, to: o.to, level: o.level, source: ctx.source, seq: mark(ctx) });
+  }
+  function pairCells(ctx, cells, method) {
+    var groups = {};
+    cells.forEach(function (c) { var L = ctx.board[c]; if (L > 0 && L < C.maxLevel) (groups[L] = groups[L] || []).push(c); });
+    Object.keys(groups).map(Number).sort(function (a, b) { return a - b; }).forEach(function (L) {
+      var list = groups[L];
+      for (var i = 0; i + 1 < list.length; i += 2) {
+        var from = list[i], to = list[i + 1];
+        if (ctx.board[from] !== L || ctx.board[to] !== L) continue;
+        var ml = mergeNextLevel(ctx, L);
+        ctx.board[from] = 0; ctx.board[to] = ml;
+        recordMerge(ctx, { from: from, cell: to, fromLevel: L, level: ml, method: method || 'pair', path: [from, to] });
+      }
+    });
+  }
+  function pairGlobalLowest(ctx) {
+    var min = Infinity;
+    for (var c = 0; c < N; c++) if (ctx.board[c] > 0 && ctx.board[c] < min) min = ctx.board[c];
+    if (min === Infinity || min >= C.maxLevel) return;
+    var list = [];
+    for (var i = 0; i < N; i++) if (ctx.board[i] === min) list.push(i);
+    pairCells(ctx, list, 'pair');
+  }
+  function upgradeCellTo(ctx, cell, toLevel) {
+    var from = ctx.board[cell]; if (!from) return;
+    var to = Math.min(C.maxLevel, toLevel); if (to <= from) return;
+    ctx.board[cell] = to;
+    ctx.events.push({ type: 'promote', cell: cell, fromLevel: from, toLevel: to, source: ctx.source, seq: mark(ctx) });
+  }
+  function upgradeLevelCells(ctx, cells, level) {
+    if (!level || level >= C.maxLevel) return;
+    cells.forEach(function (c) { if (ctx.board[c] === level) upgradeCellTo(ctx, c, level + 1); });
+  }
+  function removeLevelCells(ctx, cells, level, method) {
+    if (!level) return;
+    cells.forEach(function (c) {
+      if (ctx.board[c] !== level) return;
+      ctx.board[c] = 0;
+      recordExit(ctx, { from: c, level: level, method: method || 'remove', path: [c] });
+    });
+  }
+  function removeLowestCells(ctx, cells, method) {
+    var min = lowestLevelIn(ctx, cells);
+    if (min) removeLevelCells(ctx, cells, min, method);
+  }
+  function spawnCell(ctx, cell, level) {
+    if (cell < 0 || cell >= N || ctx.board[cell]) return false;
+    ctx.board[cell] = level;
+    ctx.events.push({ type: 'spawn', cell: cell, from: cell, level: level, source: ctx.source, seq: mark(ctx) });
+    return true;
+  }
+  function jumpBeast(ctx, cell, dx, dy, steps) {
+    var L = ctx.board[cell]; if (!L) return;
+    var x = xOf(cell) + dx * steps, y = yOf(cell) + dy * steps;
+    if (!inBoard(x, y)) {
+      ctx.board[cell] = 0;
+      recordExit(ctx, { from: cell, level: L, method: 'jump', path: [cell], dx: dx, dy: dy });
+      return;
+    }
+    var t = cellOf(x, y);
+    if (!ctx.board[t]) {
+      ctx.board[cell] = 0; ctx.board[t] = L;
+      recordMove(ctx, { from: cell, to: t, level: L, method: 'jump', path: [cell, t] });
+      return;
+    }
+    if (ctx.board[t] === L && L < C.maxLevel) {
+      var ml = mergeNextLevel(ctx, L);
+      ctx.board[cell] = 0; ctx.board[t] = ml;
+      recordMerge(ctx, { from: cell, cell: t, fromLevel: L, level: ml, method: 'jump', path: [cell, t] });
+      return;
+    }
+    recordBlocked(ctx, { cell: cell, level: L, method: 'jump', reason: 'blocked' });
+  }
+  function rotateSurroundTimes(ctx, times) {
+    for (var i = 0; i < (times || 1); i++) rotateSurround(ctx);
+  }
+  function moveTowardBlast(ctx, cells) {
+    var bx = xOf(ctx.blast), by = yOf(ctx.blast);
+    var list = cells.filter(function (c) { return c !== ctx.blast && ctx.board[c]; })
+      .sort(function (a, b) { return (Math.abs(xOf(a) - bx) + Math.abs(yOf(a) - by)) - (Math.abs(xOf(b) - bx) + Math.abs(yOf(b) - by)); });
+    list.forEach(function (c) {
+      if (!ctx.board[c]) return;
+      var L = ctx.board[c], x = xOf(c), y = yOf(c);
+      var nx = x + sign(bx - x), ny = y + sign(by - y);
+      if (!inBoard(nx, ny)) return;
+      var t = cellOf(nx, ny);
+      if (ctx.board[t]) return;
+      ctx.board[c] = 0; ctx.board[t] = L;
+      recordMove(ctx, { from: c, to: t, level: L, method: 'pull', path: [c, t] });
+    });
+  }
+  function swapOrth(ctx) {
+    var pairs = [[[0, -1], [0, 1]], [[-1, 0], [1, 0]]];
+    pairs.forEach(function (pair) {
+      var a = nbh(ctx.blast, pair[0][0], pair[0][1]), b = nbh(ctx.blast, pair[1][0], pair[1][1]);
+      if (a < 0 || b < 0) return;
+      var la = ctx.board[a], lb = ctx.board[b];
+      if (!la && !lb) return;
+      ctx.board[a] = lb; ctx.board[b] = la;
+      if (la) recordRotate(ctx, { from: a, to: b, level: la });
+      if (lb) recordRotate(ctx, { from: b, to: a, level: lb });
+    });
+  }
+  function reverseRow(ctx) {
+    var y = yOf(ctx.blast), old = [];
+    for (var x = 0; x < B; x++) old.push(ctx.board[cellOf(x, y)]);
+    for (var i = 0; i < B; i++) {
+      if (!old[i]) continue;
+      var to = cellOf(B - 1 - i, y);
+      if (to !== cellOf(i, y)) recordRotate(ctx, { from: cellOf(i, y), to: to, level: old[i] });
+    }
+    for (var j = 0; j < B; j++) ctx.board[cellOf(j, y)] = old[B - 1 - j];
+  }
+  function shiftRowLeft(ctx) {
+    var y = yOf(ctx.blast), old = [];
+    for (var x = 0; x < B; x++) old.push(ctx.board[cellOf(x, y)]);
+    for (var i = 0; i < B; i++) {
+      if (!old[i]) continue;
+      if (i === 0) recordExit(ctx, { from: cellOf(0, y), level: old[i], method: 'shift', path: [cellOf(0, y)] });
+      else recordRotate(ctx, { from: cellOf(i, y), to: cellOf(i - 1, y), level: old[i] });
+    }
+    for (var j = 0; j < B; j++) ctx.board[cellOf(j, y)] = j < B - 1 ? old[j + 1] : 0;
+  }
+  function shiftBoardRight(ctx) {
+    var old = ctx.board.slice();
+    for (var y = 0; y < B; y++) for (var x = 0; x < B; x++) {
+      var L = old[cellOf(x, y)]; if (!L) continue;
+      if (x === B - 1) recordExit(ctx, { from: cellOf(x, y), level: L, method: 'shift', path: [cellOf(x, y)] });
+      else recordRotate(ctx, { from: cellOf(x, y), to: cellOf(x + 1, y), level: L });
+    }
+    ctx.board.fill(0);
+    for (var yy = 0; yy < B; yy++) for (var xx = 0; xx < B - 1; xx++) ctx.board[cellOf(xx + 1, yy)] = old[cellOf(xx, yy)];
+  }
+  function boardFall(ctx) {
+    var old = ctx.board.slice();
+    for (var y = 0; y < B - 1; y++) for (var x = 0; x < B; x++) {
+      var L = old[cellOf(x, y)]; if (!L) continue;
+      var t = cellOf(x, y + 1);
+      if (old[t]) continue;
+      ctx.board[cellOf(x, y)] = 0; ctx.board[t] = L;
+      recordRotate(ctx, { from: cellOf(x, y), to: t, level: L });
+    }
+  }
+  function pushTop(ctx) {
+    for (var x = 0; x < B; x++) {
+      var c = cellOf(x, 0);
+      if (ctx.board[c]) pushBeast(ctx, c, 0, -1, { steps: 1 });
+    }
+  }
+  function cornersInward(ctx) {
+    [[0, 0, 1, 1], [B - 1, 0, -1, 1], [0, B - 1, 1, -1], [B - 1, B - 1, -1, -1]].forEach(function (o) {
+      var L = ctx.board[cellOf(o[0], o[1])]; if (!L) return;
+      var nx = o[0] + o[2], ny = o[1] + o[3];
+      if (nx < 0 || nx >= B || ny < 0 || ny >= B) return;
+      var t = cellOf(nx, ny); if (ctx.board[t]) return;
+      ctx.board[cellOf(o[0], o[1])] = 0; ctx.board[t] = L;
+      recordMove(ctx, { from: cellOf(o[0], o[1]), to: t, level: L, method: 'corner', path: [cellOf(o[0], o[1]), t] });
+    });
+  }
   function applyEffect(ctx, effectId, blast, charms, source) {
     ctx.source = source; ctx.charms = charms; ctx.blast = blast;
     ctx.effectExits = 0;
@@ -351,11 +593,47 @@
     ctx.slideOffsets = function (offsets, opts) { shapeOps(ctx, offsets, 'slide', opts || {}); };
     ctx.promoteOffsets = function (offsets, opts) { shapeOps(ctx, offsets, 'promote', opts || {}); };
     ctx.removeL1Offsets = function (offsets, opts) { shapeOps(ctx, offsets, 'removeL1', opts || {}); };
+    ctx.jumpOffsets = function (offsets, steps) {
+      cellsFromOffsets(ctx, offsets).forEach(function (c) {
+        if (!ctx.board[c]) return;
+        var x = xOf(c) - xOf(ctx.blast), y = yOf(c) - yOf(ctx.blast);
+        jumpBeast(ctx, c, sign(x), sign(y), steps || 2);
+      });
+    };
     ctx.linePush = function (kind) { linePush(ctx, kind); };
     ctx.nearestPush = function () { nearestPush(ctx); };
     ctx.pushTopBottom = function () { pushTopBottom(ctx); };
+    ctx.pushTop = function () { pushTop(ctx); };
     ctx.rotateSurround = function () { rotateSurround(ctx); };
     ctx.rotateOuter = function () { rotateOuter(ctx); };
+    ctx.rotateSurroundTimes = function (n) { rotateSurroundTimes(ctx, n); };
+    ctx.pairOffsets = function (offsets, method) { pairCells(ctx, cellsFromOffsets(ctx, offsets), method || 'pair'); };
+    ctx.pairGlobalLowest = function () { pairGlobalLowest(ctx); };
+    ctx.upgradeHighestOffsets = function (offsets) {
+      var cells = cellsFromOffsets(ctx, offsets), hi = highestLevelIn(ctx, cells);
+      if (hi) upgradeLevelCells(ctx, cells, hi);
+    };
+    ctx.upgradeLevelOffsets = function (offsets, level) { upgradeLevelCells(ctx, cellsFromOffsets(ctx, offsets), level); };
+    ctx.removeLevelOffsets = function (offsets, level, method) { removeLevelCells(ctx, cellsFromOffsets(ctx, offsets), level, method); };
+    ctx.removeLowestOffsets = function (offsets, method) { removeLowestCells(ctx, cellsFromOffsets(ctx, offsets), method); };
+    ctx.removeLowestOuter = function (method) { removeLowestCells(ctx, OUTER, method || 'remove'); };
+    ctx.upgradeLowestOffsets = function (offsets) {
+      var cells = cellsFromOffsets(ctx, offsets), lo = lowestLevelIn(ctx, cells);
+      if (lo) upgradeLevelCells(ctx, cells, lo);
+    };
+    ctx.lowestOffsets = function (offsets) { return lowestLevelIn(ctx, cellsFromOffsets(ctx, offsets)); };
+    ctx.lowestOrthLevel = function () { return lowestLevelIn(ctx, cellsFromOffsets(ctx, ORTH)); };
+    ctx.spawnAtBlast = function (level) { return spawnCell(ctx, ctx.blast, level); };
+    ctx.outerCells = OUTER.slice();
+    ctx.rowTowardBlast = function () { moveTowardBlast(ctx, rowCells(ctx)); };
+    ctx.rowColTowardBlast = function () { moveTowardBlast(ctx, rowColCells(ctx)); };
+    ctx.orthTowardBlast = function () { moveTowardBlast(ctx, cellsFromOffsets(ctx, ORTH)); };
+    ctx.swapOrth = function () { swapOrth(ctx); };
+    ctx.rowReverse = function () { reverseRow(ctx); };
+    ctx.rowShiftLeft = function () { shiftRowLeft(ctx); };
+    ctx.boardShiftRight = function () { shiftBoardRight(ctx); };
+    ctx.boardFall = function () { boardFall(ctx); };
+    ctx.cornersInward = function () { cornersInward(ctx); };
   }
 
   function fail(state, events, reason, shotNo) {
@@ -417,6 +695,7 @@
 
     state.allowBlocked = false;
     var shotNo = state.turn + 1;
+    var shotsPerStage = shotsPerStageFor(state.ascension);
     state.turn = shotNo;
     var ringItem = state.ring[state.index] || state.ring[0];
     var currentId = ringItem.id;
@@ -429,44 +708,67 @@
 
     var ctx = {
       state: state, board: state.board, events: events, blast: cell, source: 'main', charms: currentCharms,
-      doubleFlag: doubleThisShot, fortuneGain: 0, totalExits: 0, mainExits: 0, mirrorExits: 0, sweepExits: 0,
-      effectExits: 0, effectActive: false, mergeCount: 0, seq: 0, shotNo: shotNo,
-      expandCost: has(currentCharms, 'kuoquan')
+      doubleFlag: doubleThisShot, fortuneGain: 0, totalExits: 0, mainExits: 0, mirrorExits: 0, sweepExits: 0, charmExits: 0,
+      effectExits: 0, effectActive: false, mergeCount: 0, seq: 0, shotNo: shotNo, reachBonus: 0, exitAmountTotal: 0
     };
     installOps(ctx);
     events.push({ type: 'shot', cell: cell, crackerId: currentId, effectId: effectId, index: state.index, turn: shotNo });
 
-    /* 2. 当前炮爆炸：本体（连响则两遍）→ 镜像 → 扫尾 → 压岁/借力判定 */
-    var mainCount = 1 + (has(currentCharms, 'lianxiang') ? 1 : 0);
-    for (var rep = 0; rep < mainCount; rep++) applyEffect(ctx, effectId, cell, currentCharms, 'main');
-
+    /* 2. 当前炮爆炸：本体（连响在单数响再来一次，第二次远一格）→ 镜像 → 响后附魔 → 加分。
+       镜像格是否为空按“放炮前”的棋盘判定：地老鼠/十字推等把年兽推进对称格时不会再吞掉镜像。 */
+    var mirrorUsed = false;
+    var mirrorCell = -1;
+    var mirrorOk = false;
     if (has(currentCharms, 'jingxiang') && xOf(cell) !== 2) {
-      var mirrorCell = cellOf(4 - xOf(cell), yOf(cell));
-      if (state.board[mirrorCell] === 0) {
-        var mirrorCharms = CH.without(currentCharms, ['lianxiang', 'jingxiang']);
-        applyEffect(ctx, effectId, mirrorCell, mirrorCharms, 'mirror');
-      }
+      mirrorCell = cellOf(4 - xOf(cell), yOf(cell));
+      mirrorOk = state.board[mirrorCell] === 0;
+    }
+    var mainCount = 1 + (has(currentCharms, 'lianxiang') ? 1 : 0);
+    for (var rep = 0; rep < mainCount; rep++) {
+      applyEffect(ctx, effectId, cell, currentCharms, 'main');
     }
 
-    if (has(currentCharms, 'saowei')) {
-      ctx.source = 'sweep'; ctx.charms = currentCharms; ctx.effectActive = false;
-      var sweepCell = -1;
-      for (var si = 0; si < N; si++) if (state.board[si] === 1) { sweepCell = si; break; }
-      if (sweepCell >= 0) {
-        state.board[sweepCell] = 0;
-        recordExit(ctx, { from: sweepCell, level: 1, method: 'sweep', path: [sweepCell] });
-      }
+    if (mirrorOk) {
+      var mirrorCharms = CH.without(currentCharms, ['lianxiang', 'jingxiang']);
+      applyEffect(ctx, effectId, mirrorCell, mirrorCharms, 'mirror');
+      mirrorUsed = true;
     }
+
+    ctx.source = 'charm'; ctx.charms = currentCharms; ctx.effectActive = false; ctx.reachBonus = 0; ctx.blast = cell;
+    if (has(currentCharms, 'shaodai')) ctx.removeLowestOffsets(ORTH, 'shaodai');
+    if (has(currentCharms, 'qubian')) ctx.removeLowestOuter('qubian');
+    if (has(currentCharms, 'tuanyuan')) ctx.pairOffsets(ORTH, 'tuanyuan');
+    if (has(currentCharms, 'xuanfeng')) ctx.rotateSurroundTimes(1);
+    if (has(currentCharms, 'cuishu')) {
+      ctx.upgradeLowestOffsets(ORTH);
+      addScore(ctx, 4); events.push({ type: 'bonus', id: 'cuishu', amount: 4 });
+    }
+    if (has(currentCharms, 'kaihua') && ctx.totalExits > 0) ctx.pushOffsets(DIAG, { far: true });
 
     ctx.source = 'main'; ctx.charms = currentCharms; ctx.effectActive = false;
+    if (mirrorUsed) { addScore(ctx, 4); events.push({ type: 'bonus', id: 'jingxiang', amount: 4 }); }
     if (has(currentCharms, 'yasui') && ctx.mainExits >= 2) {
-      addScore(ctx, 8); events.push({ type: 'bonus', id: 'yasui', amount: 8 });
+      addScore(ctx, 10); events.push({ type: 'bonus', id: 'yasui', amount: 10 });
     }
     if (has(currentCharms, 'shengcai') && ctx.totalExits > 0) {
-      var sc = 2 * ctx.totalExits; addScore(ctx, sc); events.push({ type: 'bonus', id: 'shengcai', amount: sc });
+      var sc = 3 * ctx.totalExits; addScore(ctx, sc); events.push({ type: 'bonus', id: 'shengcai', amount: sc });
     }
-    if (has(currentCharms, 'jieli') && ctx.totalExits === 0) {
-      state.doubleNext = true; events.push({ type: 'borrow', next: true });
+    if (has(currentCharms, 'zhaocai')) { addScore(ctx, 2); events.push({ type: 'bonus', id: 'zhaocai', amount: 2 }); }
+    if (has(currentCharms, 'kaimenhong') && shotNo % shotsPerStage === 1) { addScore(ctx, 12); events.push({ type: 'bonus', id: 'kaimenhong', amount: 12 }); }
+    if (has(currentCharms, 'yazhou') && shotNo % shotsPerStage === 0) { addScore(ctx, 12); events.push({ type: 'bonus', id: 'yazhou', amount: 12 }); }
+    var huiliDeferred = 0;
+    if (has(currentCharms, 'huili') && ctx.mergeCount > 0) {
+      if (shotNo % shotsPerStage === 0) huiliDeferred = 8;
+      else { addScore(ctx, 8); events.push({ type: 'bonus', id: 'huili', amount: 8 }); }
+    }
+    if (has(currentCharms, 'xixi') && ctx.mergeCount > 0 && ctx.exitAmountTotal > 0) {
+      var xixiExtra = ctx.exitAmountTotal * 2;
+      addScore(ctx, xixiExtra); events.push({ type: 'bonus', id: 'xixi', amount: xixiExtra });
+    }
+    if (has(currentCharms, 'renqi')) {
+      var beasts = 0; for (var bi = 0; bi < N; bi++) if (state.board[bi]) beasts++;
+      var rq = Math.floor(beasts / 4);
+      if (rq > 0) { addScore(ctx, rq); events.push({ type: 'bonus', id: 'renqi', amount: rq }); }
     }
     events.push({ type: 'gain', amount: ctx.fortuneGain, total: state.score, exits: ctx.totalExits, mainExits: ctx.mainExits, mirrorExits: ctx.mirrorExits });
     state.stats.maxShot = Math.max(state.stats.maxShot || 0, ctx.fortuneGain);
@@ -475,21 +777,27 @@
     /* 3. 炮位后移 */
     state.index = (state.index + 1) % state.ring.length;
 
-    /* 4. 在预告格生成下一批 */
+    /* 4. 在预告格生成下一批；旧预告里可能混有一只 2 级 */
     var oldNext = state.next.slice();
+    var oldNextTwo = state.nextTwo || 0;
+    var maxSpawn = Math.max(1, Math.min(C.maxLevel, (state.maxMerged || 0) - 2));
     oldNext.forEach(function (target) {
       var spawnAt = -1;
       for (var c = target; c < N; c++) if (state.board[c] === 0) { spawnAt = c; break; }
       if (spawnAt >= 0) {
-        state.board[spawnAt] = 1;
-        events.push({ type: 'spawn', cell: spawnAt, from: target, level: 1 });
+        var lv = 1 + Math.floor(R.next(state.rng, 'spawn') * maxSpawn);
+        if (oldNextTwo > 0) { lv = Math.max(2, lv); oldNextTwo--; }
+        state.board[spawnAt] = lv;
+        events.push({ type: 'spawn', cell: spawnAt, from: target, level: lv });
       }
     });
+    state.nextTwo = 0;
 
-    /* 5. 生成再下一批预告（只选空格）；扩圈代价为 +2 */
-    var upcomingStage = (shotNo % C.shotsPerStage === 0) ? state.stage + 1 : state.stage;
-    var nextCount = spawnCount(upcomingStage) + (ctx.expandCost ? 2 : 0);
+    /* 5. 生成再下一批预告；回礼让本批少来 1 只；第 3 关起每逢 3 的倍数响混入一只 2 级 */
+    var upcomingStage = (shotNo % shotsPerStage === 0) ? state.stage + 1 : state.stage;
+    var nextCount = Math.max(0, spawnCount(upcomingStage) - (has(currentCharms, 'huili') && ctx.mergeCount > 0 ? 1 : 0));
     state.next = chooseEmpty(state, nextCount);
+    if (state.stage >= C.spawnTwoFromStage && shotNo % C.spawnTwoEvery === 0 && state.next.length) state.nextTwo = 1;
 
     /* 6. 没有空格：熄灯，拿走正中间的怪 */
     if (emptyCells(state.board).length === 0) {
@@ -498,9 +806,9 @@
     }
 
     /* 7. 每 7 响检查本关目标 */
-    if (shotNo % C.shotsPerStage === 0) {
+    if (shotNo % shotsPerStage === 0) {
       var gain = state.score - state.stageBase;
-      var target = stageGoal(state.stage);
+      var target = stageGoal(state.stage, state.ascension);
       var met = gain >= target;
       if (!met) {
         state.lamps -= 1;
@@ -510,18 +818,32 @@
       var completed = state.stage;
       state.stage = completed + 1;
       state.stageBase = state.score;
+      if (huiliDeferred) {
+        addScore(ctx, huiliDeferred);
+        events.push({ type: 'bonus', id: 'huili', amount: huiliDeferred, deferred: true });
+      }
       var isYear = completed % C.yearsEvery === 0;
       events.push({ type: 'stageEnd', stage: completed, gain: gain, target: target, met: met, year: isYear, stageNow: state.stage });
       if (isYear) {
-        var beforeLamps = state.lamps;
-        state.lamps = Math.min(C.maxLamps, state.lamps + 1);
-        events.push({ type: 'year', year: yearOf(completed), stage: completed, lamps: state.lamps, restored: state.lamps - beforeLamps });
+        // 灯不再每 5 关恢复（所有进阶 / 普通模式一致）。
+        events.push({ type: 'year', year: yearOf(completed), stage: completed, lamps: state.lamps, restored: 0 });
       }
       state.offer = makeOffer(state, completed, false);
       events.push({ type: 'offer', offer: state.offer });
     }
 
     return events;
+  }
+
+  function abandon(state) {
+    if (!state || state.result) return { ok: false, error: 'already-over' };
+    state.offer = null;
+    state.allowBlocked = false;
+    state.result = {
+      reason: 'restart', stage: state.stage, shots: state.turn, fortune: state.score,
+      maxShot: (state.stats && state.stats.maxShot) || 0, turns: state.turn, bestStage: state.stage
+    };
+    return { ok: true, state: state };
   }
 
   function preview(state, cell) {
@@ -531,12 +853,13 @@
   }
 
   /* ---------- 奖励面板 ---------- */
-  function applyOffer(state, choiceIndex, targetIndex) {
+  function applyOffer(state, choiceIndex, targetIndex, charmIndex) {
     if (!state.offer) return { ok: false, error: 'no-offer' };
     var choice = state.offer.choices[choiceIndex];
     if (!choice) return { ok: false, error: 'bad-choice' };
+    if (state.offer.banned === choiceIndex) return { ok: false, error: 'banned' };
     if (choice.kind === 'cracker') {
-      // 炮串不设上限：新炮永远追加，不替换旧炮。
+      // 炮串不设上限，新炮永远追加；进阶 2 改的是每关 6 响，不是炮串上限。
       state.ring.push({ id: choice.id, charms: [] });
     } else if (choice.kind === 'charm') {
       if (targetIndex == null || targetIndex < 0 || targetIndex >= state.ring.length) return { ok: false, error: 'need-target' };
@@ -545,11 +868,17 @@
     } else if (choice.kind === 'delete') {
       if (state.ring.length <= C.ringMin) return { ok: false, error: 'ring-min' };
       if (targetIndex == null || targetIndex < 0 || targetIndex >= state.ring.length) return { ok: false, error: 'need-target' };
+      if (!canDeleteRingItem(state.ring[targetIndex])) return { ok: false, error: 'locked' };
       var oldIndex = state.index;
       state.ring.splice(targetIndex, 1);
       if (targetIndex < oldIndex) state.index = oldIndex - 1;
       else if (targetIndex === oldIndex) { if (state.index >= state.ring.length) state.index = 0; }
       if (state.index >= state.ring.length) state.index = 0;
+    } else if (choice.kind === 'deleteCharm') {
+      if (targetIndex == null || targetIndex < 0 || targetIndex >= state.ring.length) return { ok: false, error: 'need-target' };
+      var item = state.ring[targetIndex];
+      if (charmIndex == null || charmIndex < 0 || charmIndex >= (item.charms || []).length) return { ok: false, error: 'need-target' };
+      item.charms.splice(charmIndex, 1);
     } else return { ok: false, error: 'bad-choice' };
     state.offer = null;
     return { ok: true, state: state, choice: choice };
@@ -559,6 +888,7 @@
     if (!state.offer) return { ok: false, error: 'no-offer' };
     if (state.ring.length <= C.ringMin) return { ok: false, error: 'ring-min' };
     if (index == null || index < 0 || index >= state.ring.length) return { ok: false, error: 'bad-target' };
+    if (!canDeleteRingItem(state.ring[index])) return { ok: false, error: 'locked' };
     var oldIndex = state.index;
     state.ring.splice(index, 1);
     if (index < oldIndex) state.index = oldIndex - 1;
@@ -575,10 +905,11 @@
   }
 
   root.YG.core = {
-    createState: createState, step: step, preview: preview, clone: clone,
+    createState: createState, step: step, preview: preview, clone: clone, abandon: abandon,
     applyOffer: applyOffer, dismantle: dismantle, skipOffer: skipOffer,
     shotHasEffect: shotHasEffect, shotAllowed: shotAllowed, resolveDeadlock: resolveDeadlock,
     stageGoal: stageGoal, spawnCount: spawnCount, yearOf: yearOf, levelFortune: levelFortune,
+    ringMaxFor: ringMaxFor, shotsPerStageFor: shotsPerStageFor, maxLampsFor: maxLampsFor, installedCharmCount: installedCharmCount, deletableRingIndexes: deletableRingIndexes,
     emptyCells: emptyCells, shotsThisStage: shotsThisStage, remainingShots: remainingShots,
     stageGain: stageGain, isPlaying: isPlaying, currentRing: currentRing,
     canInstallCharm: canInstallCharm, offerUsable: offerUsable,

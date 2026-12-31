@@ -8,7 +8,8 @@ const CH = require('../js/charms.js');
 function arg(name, fallback) { const i = process.argv.indexOf('--' + name); return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : fallback; }
 const games = Math.max(1, parseInt(arg('games', '200'), 10));
 const bot = arg('bot', 'one');
-const ONE_COPY_CHARMS = ['chongxiang', 'yuanxiang', 'kuoquan', 'yingtui'];
+const outPath = arg('out', '');
+const ONE_COPY_CHARMS = ['chongxiang', 'yuanxiang', 'yuanquan', 'yingtui'];
 function baseRing() { return C.ringStart.map(id => ({ id, charms: [] })); }
 function setupFor(kind, id) {
   return function (state) {
@@ -58,10 +59,12 @@ for (const id of CH.order) {
   results.push({ kind: 'charm', id, name: CH.defs[id].name, rate: +(r.rate * 100).toFixed(1), pass: r.pass, oldRate: CH.defs[id].rate, markedHigh: r.rate >= base.rate + 0.4, seconds: r.seconds });
   process.stderr.write('charm ' + id + ' ' + (r.rate * 100).toFixed(1) + '%\n');
 }
-console.log(JSON.stringify({
+const output = JSON.stringify({
   mode: 'fixed-loadout 63-shot', bot, games,
   baselineRate: +(base.rate * 100).toFixed(1),
   highThreshold: +((base.rate + 0.4) * 100).toFixed(1),
   seconds: ((Date.now() - t0) / 1000).toFixed(1),
   results
-}, null, 2));
+}, null, 2);
+if (outPath) require('fs').writeFileSync(outPath, output, 'utf8');
+console.log(output);

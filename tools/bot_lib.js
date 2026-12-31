@@ -48,13 +48,13 @@ function charmTargetScore(state, idx, charmId) {
   const d = CR.defs[state.ring[idx].id];
   let score = d.rate;
   const id = state.ring[idx].id;
-  if (charmId === 'lianxiang' && ['dadihong', 'zouma', 'manxing', 'lianhuan', 'ertijiao', 'chuantianhou'].includes(id)) score += 35;
-  if (charmId === 'yuanxiang' && ['lihua', 'chongtian', 'shuai', 'bee', 'xuanfeng', 'zhentian', 'jinchan'].includes(id)) score += 25;
-  if (charmId === 'kuoquan' && ['shuai', 'bee', 'lihua', 'xiannv', 'juba', 'jinchan'].includes(id)) score += 25;
-  if (charmId === 'tanchi' && ['xiannv', 'juba', 'jinchan', 'shuai', 'beibee'].includes(id)) score += 40;
-  if ((charmId === 'fuzi' || charmId === 'shengcai' || charmId === 'yasui') && ['manxing', 'chongtian', 'dadihong', 'lihua', 'lianhuan', 'zouma'].includes(id)) score += 25;
-  if (charmId === 'saowei') score += 5;
-  if (charmId === 'jingxiang') score += 10;
+  if (charmId === 'lianxiang' && ['dadihong', 'zouma', 'manxing', 'lianhuan', 'ertijiao', 'chuantianhou'].includes(id)) score += 6;
+  if (charmId === 'yuanxiang' && ['lihua', 'chongtian', 'shuai', 'bee', 'xuanfeng', 'zhentian', 'jinchan', 'longjuanfeng', 'tiaowa'].includes(id)) score += 4;
+  if (charmId === 'yuanquan' && ['shuai', 'bee', 'lihua', 'xiannv', 'juba', 'jinchan', 'longjuanfeng'].includes(id)) score += 4;
+  if (charmId === 'tanchi' && ['xiannv', 'juba', 'jinchan', 'shuai', 'lianliankan', 'juyi', 'tuanyuan'].includes(id)) score += 5;
+  if ((charmId === 'fuzi' || charmId === 'shengcai' || charmId === 'yasui') && ['manxing', 'chongtian', 'dadihong', 'lihua', 'lianhuan', 'zouma', 'dongfeng'].includes(id)) score += 4;
+  if (charmId === 'shaodai' || charmId === 'qubian') score += 3;
+  if (charmId === 'jingxiang') score += 2;
   return score - state.ring[idx].charms.length * 4;
 }
 

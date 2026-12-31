@@ -58,6 +58,12 @@ function check(name, cond, detail) { checks.push({ name, ok: !!cond, detail: det
     check('home renders title and the four entries', home.screen === 'home' && /一响守岁/.test(String(home.title || '').replace(/\s+/g, '')) && home.buttons.includes('startEndless') && home.buttons.includes('startDaily') && home.buttons.includes('openLetter') && home.buttons.includes('openCodex'), JSON.stringify({ title: home.title, buttons: home.buttons }));
     check("game English name is Eve's Echo in the page and home title", home.en === "Eve's Echo" && /Eve's Echo/.test(home.docTitle), JSON.stringify({ en: home.en, docTitle: home.docTitle }));
     check('home reads ?to= safely and has no horizontal overflow', home.to === '小周' && home.docW <= home.winW, JSON.stringify(home));
+    const ascUI = await evalJS(`({n:document.querySelectorAll('.asc-btn').length,label:document.querySelector('.asc-head b')?.innerText,records:[...document.querySelectorAll('.record-item span')].map(x=>x.innerText)})`);
+    check('home offers normal + ascension 1–5 and records the best single shot', ascUI.n === 6 && ascUI.label === '普通' && ascUI.records.includes('单次最多'), JSON.stringify(ascUI));
+    await click('.asc-btn[data-ascension="5"]'); await sleep(150);
+    check('selecting ascension 5 updates the start mode', await evalJS(`YXSS.app.ascension === 5 && document.querySelector('.asc-head b')?.innerText === '进阶 5'`));
+    await click('.asc-btn[data-ascension="0"]'); await sleep(150);
+    check('returns to normal mode before starting', await evalJS(`YXSS.app.ascension === 0`));
     await shot('01-home.png');
     await shot('01-home-full.png', true);
 
@@ -174,10 +180,14 @@ function check(name, cond, detail) { checks.push({ name, ok: !!cond, detail: det
     await setViewport(390, 844); await sleep(300);
     await evalJS(`(()=>{YXSS.app.advance=0; YXSS.app.screen='codex'; YXSS.app.codexTab='crackers'; YXSS.render();})()`); await sleep(300);
     const codex = await evalJS(`({screen:YXSS.app.screen,cards:document.querySelectorAll('.codex-card').length,tabs:document.querySelectorAll('.codex-tab').length,locked:document.querySelectorAll('.codex-card.locked').length})`);
-    check('codex renders 18 cracker cards, 5 tabs and locked silhouettes', codex.screen === 'codex' && codex.cards === 18 && codex.tabs === 5 && codex.locked > 0, JSON.stringify(codex));
+    check('codex renders 29 cracker cards, 5 tabs and locked silhouettes', codex.screen === 'codex' && codex.cards === 29 && codex.tabs === 5 && codex.locked > 0, JSON.stringify(codex));
     await shot('06-codex.png', true);
     await click('[data-codex-tab="charms"]'); await sleep(250);
-    check('codex switches to charms', await evalJS(`document.querySelectorAll('.codex-card').length === 12`));
+    check('codex switches to charms', await evalJS(`document.querySelectorAll('.codex-card').length === 25`));
+    await click('[data-codex-tab="achievements"]'); await sleep(250);
+    const achTab = await evalJS(`({n:document.querySelectorAll('.ach-item').length,text:document.querySelector('.ach-list')?.innerText||''})`);
+    check('achievements tab shows the progressive 100/1000/10000/100000 shot milestones', achTab.n === 13 && /100/.test(achTab.text) && /1000/.test(achTab.text) && /10000/.test(achTab.text) && /100000/.test(achTab.text) && /百炮齐鸣/.test(achTab.text), JSON.stringify({ n: achTab.n }));
+    await shot('06b-achievements.png');
     await click('[data-codex-tab="beasts"]'); await sleep(250);
     check('codex switches to beasts', await evalJS(`document.querySelectorAll('.beast-card').length === 7`));
     await click('[data-codex-tab="eggs"]'); await sleep(250);
@@ -213,6 +223,20 @@ function check(name, cond, detail) { checks.push({ name, ok: !!cond, detail: det
     const end = await evalJS(`({screen:YXSS.app.screen,stats:document.querySelectorAll('.end-stat').length,buttons:[...document.querySelectorAll('.end-actions [data-action]')].map(x=>x.dataset.action),share:!!document.querySelector('[data-action="shareRun"]')})`);
     check('end screen shows stats, three actions and copy/share', end.screen === 'end' && end.stats === 3 && end.buttons.includes('againRun') && end.buttons.includes('openLetter') && end.buttons.includes('goHome') && end.share, JSON.stringify(end));
     await shot('08-end.png');
+
+    // Restarting now fails the current run and shows the failure settlement; it does not silently replace it.
+    await evalJS(`(()=>{const G=YG.core,S=YXSS.app;const st=G.createState({seedSpawn:'restart-browser',seedOffer:'restart-browser-o'});st.turn=3;st.stage=1;st.score=7;st.stats.maxShot=6;S.run=st;S.screen='game';S.mode='idle';S.meta.tutorialSeen=true;S.meta.tutorialStep=5;S.preview=null;S.rewardPick=null;YXSS.render();})()`); await sleep(250);
+    await click('.gnav [data-action="restart"]'); await sleep(180);
+    const restartAsk = await evalJS(`({open:!!document.querySelector('.modal'),text:document.querySelector('.modal')?.innerText||'',yes:!!document.querySelector('[data-action="confirmYes"]')})`);
+    check('restart asks first and says it will settle as a failure', restartAsk.open && restartAsk.yes && /失败/.test(restartAsk.text), JSON.stringify(restartAsk));
+    await click('[data-action="confirmYes"]'); await sleep(300);
+    const restartEnd = await evalJS(`({screen:YXSS.app.screen,reason:YXSS.app.run.result.reason,stage:YXSS.app.run.result.stage,turns:YXSS.app.run.result.turns,buttons:[...document.querySelectorAll('.end-actions [data-action]')].map(x=>x.dataset.action),text:document.querySelector('.end-card')?.innerText||'',seed:YXSS.app.run.seedSpawn})`);
+    check('restart shows a failure settlement with same-seed retry', restartEnd.screen === 'end' && restartEnd.reason === 'restart' && restartEnd.stage === 1 && restartEnd.turns === 3 && restartEnd.buttons.includes('retrySameRun') && /失败结算/.test(restartEnd.text), JSON.stringify({ screen: restartEnd.screen, reason: restartEnd.reason, buttons: restartEnd.buttons }));
+    await shot('08b-restart-fail.png');
+    await click('[data-action="retrySameRun"]'); await sleep(350);
+    const retried = await evalJS(`({screen:YXSS.app.screen,turn:YXSS.app.run.turn,seed:YXSS.app.run.seedSpawn,result:YXSS.app.run.result,asc:YXSS.app.run.ascension})`);
+    check('same-seed restart starts a fresh run with the old seed and ascension', retried.screen === 'game' && retried.turn === 0 && retried.seed === restartEnd.seed && !retried.result && retried.asc === 0, JSON.stringify(retried));
+    await evalJS(`(()=>{YXSS.app.run=null;YXSS.app.screen='home';YXSS.app.mode='idle';YXSS.render();})()`); await sleep(200);
 
     // The catch-up reward opens at the start of the next run after two early failures,
     // and its cards ignore the first 0.4s.
@@ -301,6 +325,8 @@ function check(name, cond, detail) { checks.push({ name, ok: !!cond, detail: det
     await click('[data-action="closeModal"]'); await sleep(150);
     await click('.gnav [data-action="openSave"]'); await sleep(200);
     await click('[data-save-tab="seed"]'); await sleep(150);
+    const seedAscUI = await evalJS(`({sel:!!document.querySelector('#seedAscension'),opts:document.querySelectorAll('#seedAscension option').length,val:document.querySelector('#seedAscension')?.value})`);
+    check('seed start lets the player choose ascension', seedAscUI.sel && seedAscUI.opts === 6 && seedAscUI.val === '0', JSON.stringify(seedAscUI));
     await evalJS(`document.getElementById('seedInput').value='TEST'`);
     await click('[data-action="seedSubmit"]'); await sleep(250);
     await click('[data-action="confirmYes"]'); await sleep(500);
@@ -335,7 +361,7 @@ function check(name, cond, detail) { checks.push({ name, ok: !!cond, detail: det
     await shot('11-desktop-home.png');
     await evalJS(`(()=>{YXSS.app.screen='codex'; YXSS.app.codexTab='crackers'; YXSS.render();})()`); await sleep(300);
     const dcodex = await evalJS(`({cols:getComputedStyle(document.querySelector('.codex-grid')).gridTemplateColumns.split(' ').length,cards:document.querySelectorAll('.codex-card').length})`);
-    check('desktop codex expands to a four-column grid', dcodex.cols === 4 && dcodex.cards === 18, JSON.stringify(dcodex));
+    check('desktop codex expands to a four-column grid', dcodex.cols === 4 && dcodex.cards === 29, JSON.stringify(dcodex));
     await shot('12-desktop-codex.png');
     await evalJS(`(()=>{YXSS.app.screen='letter'; YXSS.render();})()`); await sleep(300);
     const dletter = await evalJS(`(()=>{const p=document.querySelector('.letter-photo-frame').getBoundingClientRect(), paper=document.querySelector('.letter-paper').getBoundingClientRect();return {px:p.left,paper:paper.left,docW:document.documentElement.scrollWidth,winW:innerWidth};})()`);
@@ -353,6 +379,15 @@ function check(name, cond, detail) { checks.push({ name, ok: !!cond, detail: det
     await click('[data-action="confirmYes"]'); await sleep(600);
     const urlSeed = await evalJS(`({spawn:YXSS.app.run.seedSpawn,offer:YXSS.app.run.seedOffer,screen:YXSS.app.screen})`);
     check('confirming the seed link starts a reproducible run', urlSeed.spawn === 'yxss-seed-URLTEST-spawn' && urlSeed.offer === 'yxss-seed-URLTEST-offer' && urlSeed.screen === 'game', JSON.stringify(urlSeed));
+
+    // A seed link can carry the sender's ascension and the receiver can change it before starting.
+    await send('Page.navigate', { url: URLBASE + '&seed=ASCTEST&asc=5' }); await sleep(1400);
+    const ascPrompt = await evalJS(`({title:document.querySelector('.modal h2')?.innerText||'',val:document.querySelector('#seedAscension')?.value||'',opts:document.querySelectorAll('#seedAscension option').length})`);
+    check('a seed link carries ascension and lets the receiver change it', /收到一个种子/.test(ascPrompt.title) && ascPrompt.val === '5' && ascPrompt.opts === 6, JSON.stringify(ascPrompt));
+    await evalJS(`(()=>{const el=document.getElementById('seedAscension');el.value='3';el.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+    await click('[data-action="confirmYes"]'); await sleep(600);
+    const seedAscRun = await evalJS(`({asc:YXSS.app.run.ascension,ring:YXSS.app.run.ring.map(r=>r.id),search:location.search,seed:YXSS.app.run.seedSpawn})`);
+    check('the seed link starts with the chosen ascension and removes asc from the URL', seedAscRun.asc === 3 && seedAscRun.ring.length === 3 && !seedAscRun.ring.includes('kong') && !/asc=/.test(seedAscRun.search), JSON.stringify(seedAscRun));
 
     // A fresh profile / reset tutorial asks again; veteran skips guide and inline hints.
     await evalJS(`(()=>{YXSS.app.meta.tutorialSeen=false;YXSS.app.meta.tutorialStep=0;YXSS.startRun('endless',null);})()`); await sleep(400);
