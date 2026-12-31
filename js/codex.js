@@ -11,15 +11,21 @@
     kaimen: { id: 'kaimen', name: '开门大吉', hint: '第一次赶走年兽。' },
     yijiansandiao: { id: 'yijiansandiao', name: '一箭三雕', hint: '一响赶走 3 只。' },
     mantanghong: { id: 'mantanghong', name: '满堂红', hint: '一响赶走 6 只。' },
+    hebao: { id: 'hebao', name: '核爆', hint: '一响赶走 12 只。' },
     yanghu: { id: 'yanghu', name: '养虎为患', hint: '合成出 4 级年兽。' },
     suimo: { id: 'suimo', name: '岁魔现世', hint: '合成出 6 级年兽。' },
+    hundun: { id: 'hundun', name: '混沌年', hint: '合成出 7 级年兽。' },
     qingqingbaibai: { id: 'qingqingbaibai', name: '清清白白', hint: '一响后棋盘没有年兽。' },
     qingzhuang: { id: 'qingzhuang', name: '轻装上阵', hint: '只带 2 个炮过第 15 关。' },
+    pao20: { id: 'pao20', name: '二十连炮', hint: '炮串达到 20 门并通过一关。' },
     pao100: { id: 'pao100', name: '初试炮火', hint: '累计放 100 响。' },
     baipao: { id: 'baipao', name: '百炮齐鸣', hint: '累计放 1000 响。' },
     pao10000: { id: 'pao10000', name: '万炮齐鸣', hint: '累计放 10000 响。' },
     pao100000: { id: 'pao100000', name: '十万炮齐鸣', hint: '累计放 100000 响。' },
+    qianfu: { id: 'qianfu', name: '一响千金', hint: '单次最高福气达到 1000。' },
     shoudaotianliang: { id: 'shoudaotianliang', name: '守到天亮', hint: '过第 15 关。' },
+    shoudao30: { id: 'shoudao30', name: '守到岁末', hint: '过第 30 关。' },
+    shoudao50: { id: 'shoudao50', name: '守到新岁', hint: '过第 50 关。' },
     bolan: { id: 'bolan', name: '博览群炮', hint: '鞭炮页全部解锁。' }
   };
   var EGGS = {
@@ -37,11 +43,12 @@
       crackerUses: {}, charmInstalls: {},
       totalShots: 0, bestStage: 0, bestScore: 0, bestShot: 0, bestRing: [],
       earlyFailStreak: 0, dailyPlayed: [], letterUnlocks: [],
-      titleClicks: 0, tutorialStep: 0, tutorialSeen: false
+      titleClicks: 0, tutorialStep: 0, tutorialSeen: false, rewardHintSeen: false
     };
   }
   function migrateMeta(m) {
     var out = createMeta();
+    var hadRewardHint = !!(m && m.rewardHintSeen !== undefined && m.rewardHintSeen !== null);
     if (m && typeof m === 'object') {
       Object.keys(out).forEach(function (k) { if (m[k] !== undefined && m[k] !== null) out[k] = m[k]; });
       if (!out.seenCrackers) out.seenCrackers = {};
@@ -54,6 +61,8 @@
       if (!Array.isArray(out.dailyPlayed)) out.dailyPlayed = [];
     }
     if (!out.seenLevels[1]) out.seenLevels[1] = true;
+    // 旧记录没有这个字段，说明已经玩过，不再补弹第一次四选一的提示。
+    if (!hadRewardHint) out.rewardHintSeen = true;
     // 旧记录已有 totalShots 时，把新的累计放炮里程碑补成已达成。
     if (C.shotMilestones) C.shotMilestones.forEach(function (m) {
       if ((out.totalShots || 0) >= m.at) out.achievements[m.id] = true;
@@ -130,6 +139,7 @@
         markLevel(meta, e.level, out);
         if (e.level >= 4) unlockAchievement(meta, 'yanghu', out);
         if (e.level >= 6) unlockAchievement(meta, 'suimo', out);
+        if (e.level >= 7) unlockAchievement(meta, 'hundun', out);
       } else if (e.type === 'gain') {
         if (e.amount > (meta.bestShot || 0)) meta.bestShot = e.amount;
       } else if (e.type === 'stageEnd') {
@@ -138,6 +148,9 @@
           var y = e.stage / C.yearsEvery;
           if (meta.letterUnlocks.indexOf(y) < 0) meta.letterUnlocks.push(y);
         }
+        if (state.ring && state.ring.length >= 20) unlockAchievement(meta, 'pao20', out);
+        if (e.stage >= 30) unlockAchievement(meta, 'shoudao30', out);
+        if (e.stage >= 50) unlockAchievement(meta, 'shoudao50', out);
         if (e.stage >= C.stage15) {
           unlockAchievement(meta, 'shoudaotianliang', out);
           if (state.ring && state.ring.length === C.ringMin) unlockAchievement(meta, 'qingzhuang', out);
@@ -161,6 +174,8 @@
     if (exitCount >= 1) unlockAchievement(meta, 'kaimen', out);
     if (exitCount >= 3) unlockAchievement(meta, 'yijiansandiao', out);
     if (exitCount >= 6) unlockAchievement(meta, 'mantanghong', out);
+    if (exitCount >= 12) unlockAchievement(meta, 'hebao', out);
+    if ((meta.bestShot || 0) >= 1000) unlockAchievement(meta, 'qianfu', out);
     if (state.board && state.board.every(function (v) { return v === 0; })) unlockAchievement(meta, 'qingqingbaibai', out);
     if (shot && shot.cell === 12 && exitCount >= 4) unlockEgg(meta, 'fudao', out);
     if (state.score === 88) unlockEgg(meta, 'yasuiqian', out);

@@ -1,10 +1,10 @@
 {
   "bot": "random",
   "games": 200,
-  "medianStage": 6,
-  "p25": 5,
+  "medianStage": 7,
+  "p25": 6,
   "p75": 7,
-  "medianShots": 41,
+  "medianShots": 43,
   "reachStage15": 0,
   "runsHitting1500ShotTestCap": 0,
   "bestStage": 12,

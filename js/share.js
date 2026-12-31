@@ -130,7 +130,10 @@
     if (!integer(offer.stage, 1, 1000000)) return null;
     var banned = offer.banned == null ? -1 : offer.banned;
     if (banned !== -1 && !integer(banned, 0, choices.length - 1)) return null;
-    return { choices: choices, stage: offer.stage, bonus: !!offer.bonus, banned: banned };
+    var out = { choices: choices, stage: offer.stage, bonus: !!offer.bonus, banned: banned };
+    if (integer(offer.gain, 0, 100000000)) out.gain = offer.gain;
+    if (integer(offer.target, 0, 100000000)) out.target = offer.target;
+    return out;
   }
   function cleanResult(result) {
     if (!result) return null;

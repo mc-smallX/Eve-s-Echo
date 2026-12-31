@@ -1,14 +1,14 @@
 {
   "bot": "one",
   "games": 200,
-  "medianStage": 11,
+  "medianStage": 12,
   "p25": 10,
-  "p75": 12,
-  "medianShots": 76,
-  "reachStage15": 0.05,
+  "p75": 14,
+  "medianShots": 81.5,
+  "reachStage15": 0.175,
   "runsHitting1500ShotTestCap": 0,
-  "bestStage": 18,
+  "bestStage": 20,
   "worstStage": 7,
-  "seconds": "0.9",
+  "seconds": "1.1",
   "targetMedian10to15": true
 }

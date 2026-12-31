@@ -15,6 +15,16 @@
   var OUTER = [0, 1, 2, 3, 4, 9, 14, 19, 24, 23, 22, 21, 20, 15, 10, 5];
 
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  // 预览/试算只需要复制会被 step 修改的字段；炮串在 step 里是只读的，避免后期炮串变长后每次预览都深拷贝。
+  function cloneForStep(o) {
+    var c = {};
+    for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) c[k] = o[k];
+    c.board = o.board.slice();
+    c.next = (o.next || []).slice();
+    c.rng = { spawn: o.rng.spawn, offer: o.rng.offer };
+    c.stats = o.stats ? { maxShot: o.stats.maxShot || 0, totalExits: o.stats.totalExits || 0 } : {};
+    return c;
+  }
   function inBoard(x, y) { return x >= 0 && x < B && y >= 0 && y < B; }
   function xOf(c) { return c % B; }
   function yOf(c) { return Math.floor(c / B); }
@@ -23,7 +33,8 @@
   function nbh(cell, dx, dy) { var x = xOf(cell) + dx, y = yOf(cell) + dy; return inBoard(x, y) ? cellOf(x, y) : -1; }
   function sign(v) { return v > 0 ? 1 : (v < 0 ? -1 : 0); }
   function levelFortune(level) { return Math.pow(C.fortuneBase, level - 1); }
-  function mergeFortune(level) { return Math.pow(C.mergeFortuneBase, level - 1); }
+  // 合并加分：加“被升级后那只年兽”的推出分数，而不是旧的 2^(新等级-1)。
+  function mergeFortune(level) { return levelFortune(level); }
   function mergeNextLevel(ctx, fromLevel) {
     return Math.min(C.maxLevel, fromLevel + (has(ctx.charms, 'shenghua') ? 2 : 1));
   }
@@ -300,7 +311,7 @@
       var key = o.dx + ',' + o.dy;
       if (!seen[key]) { seen[key] = 1; uniq.push(o); }
     });
-    var maxSteps = has(ctx.charms, 'chongxiang') ? 2 : 1;
+    var maxSteps = 1;
     var hard = has(ctx.charms, 'yingtui');
     uniq.forEach(function (o) {
       if (!o.dx && !o.dy) return;
@@ -333,12 +344,12 @@
       down.sort(function (a, c) { return c.dist - a.dist; });
       list = up.concat(down);
     }
-    var maxSteps = (has(ctx.charms, 'chongxiang') ? 2 : 1) + (ctx.reachBonus || 0), hard = has(ctx.charms, 'yingtui');
+    var maxSteps = 1 + (ctx.reachBonus || 0), hard = has(ctx.charms, 'yingtui');
     list.forEach(function (o) { if (ctx.board[o.cell]) pushBeast(ctx, o.cell, o.dx, o.dy, { steps: maxSteps, hard: hard }); });
   }
 
   function nearestPush(ctx) {
-    var maxSteps = has(ctx.charms, 'chongxiang') ? 2 : 1, hard = has(ctx.charms, 'yingtui');
+    var maxSteps = 1, hard = has(ctx.charms, 'yingtui');
     ORTH.forEach(function (d) {
       for (var k = 1; k < B; k++) {
         var x = xOf(ctx.blast) + d[0] * k, y = yOf(ctx.blast) + d[1] * k;
@@ -552,13 +563,20 @@
     for (var yy = 0; yy < B; yy++) for (var xx = 0; xx < B - 1; xx++) ctx.board[cellOf(xx + 1, yy)] = old[cellOf(xx, yy)];
   }
   function boardFall(ctx) {
-    var old = ctx.board.slice();
-    for (var y = 0; y < B - 1; y++) for (var x = 0; x < B; x++) {
-      var L = old[cellOf(x, y)]; if (!L) continue;
-      var t = cellOf(x, y + 1);
-      if (old[t]) continue;
-      ctx.board[cellOf(x, y)] = 0; ctx.board[t] = L;
-      recordRotate(ctx, { from: cellOf(x, y), to: t, level: L });
+    // 千金坠从下往上判定；下落中同级会合并，升华为传说后也在这里生效。
+    for (var y = B - 2; y >= 0; y--) {
+      for (var x = 0; x < B; x++) {
+        var from = cellOf(x, y), L = ctx.board[from]; if (!L) continue;
+        var to = cellOf(x, y + 1), target = ctx.board[to];
+        if (!target) {
+          ctx.board[from] = 0; ctx.board[to] = L;
+          recordRotate(ctx, { from: from, to: to, level: L });
+        } else if (target === L && L < C.maxLevel) {
+          var ml = mergeNextLevel(ctx, L);
+          ctx.board[from] = 0; ctx.board[to] = ml;
+          recordMerge(ctx, { from: from, cell: to, fromLevel: L, level: ml, method: 'fall', path: [from, to] });
+        }
+      }
     }
   }
   function pushTop(ctx) {
@@ -756,10 +774,9 @@
     if (has(currentCharms, 'zhaocai')) { addScore(ctx, 2); events.push({ type: 'bonus', id: 'zhaocai', amount: 2 }); }
     if (has(currentCharms, 'kaimenhong') && shotNo % shotsPerStage === 1) { addScore(ctx, 12); events.push({ type: 'bonus', id: 'kaimenhong', amount: 12 }); }
     if (has(currentCharms, 'yazhou') && shotNo % shotsPerStage === 0) { addScore(ctx, 12); events.push({ type: 'bonus', id: 'yazhou', amount: 12 }); }
-    var huiliDeferred = 0;
     if (has(currentCharms, 'huili') && ctx.mergeCount > 0) {
-      if (shotNo % shotsPerStage === 0) huiliDeferred = 8;
-      else { addScore(ctx, 8); events.push({ type: 'bonus', id: 'huili', amount: 8 }); }
+      // 回礼的 +8 立即结算，即使是本关最后一响也不推迟到下一关。
+      addScore(ctx, 8); events.push({ type: 'bonus', id: 'huili', amount: 8 });
     }
     if (has(currentCharms, 'xixi') && ctx.mergeCount > 0 && ctx.exitAmountTotal > 0) {
       var xixiExtra = ctx.exitAmountTotal * 2;
@@ -818,10 +835,6 @@
       var completed = state.stage;
       state.stage = completed + 1;
       state.stageBase = state.score;
-      if (huiliDeferred) {
-        addScore(ctx, huiliDeferred);
-        events.push({ type: 'bonus', id: 'huili', amount: huiliDeferred, deferred: true });
-      }
       var isYear = completed % C.yearsEvery === 0;
       events.push({ type: 'stageEnd', stage: completed, gain: gain, target: target, met: met, year: isYear, stageNow: state.stage });
       if (isYear) {
@@ -829,6 +842,9 @@
         events.push({ type: 'year', year: yearOf(completed), stage: completed, lamps: state.lamps, restored: 0 });
       }
       state.offer = makeOffer(state, completed, false);
+      // 奖励阶段 HUD 仍展示刚守住的那一关，而不是跳到下一关。
+      state.offer.gain = gain;
+      state.offer.target = target;
       events.push({ type: 'offer', offer: state.offer });
     }
 
@@ -847,7 +863,7 @@
   }
 
   function preview(state, cell) {
-    var copy = clone(state);
+    var copy = cloneForStep(state);
     var events = step(copy, cell);
     return { state: copy, events: events };
   }
@@ -905,7 +921,7 @@
   }
 
   root.YG.core = {
-    createState: createState, step: step, preview: preview, clone: clone, abandon: abandon,
+    createState: createState, step: step, preview: preview, clone: clone, cloneForStep: cloneForStep, abandon: abandon,
     applyOffer: applyOffer, dismantle: dismantle, skipOffer: skipOffer,
     shotHasEffect: shotHasEffect, shotAllowed: shotAllowed, resolveDeadlock: resolveDeadlock,
     stageGoal: stageGoal, spawnCount: spawnCount, yearOf: yearOf, levelFortune: levelFortune,

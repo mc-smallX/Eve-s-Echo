@@ -23,8 +23,24 @@ function type(ev, t) { return ev.find(e => e.type === t); }
 
 test('new meta starts empty, tutorial at zero, level 1 known', () => {
   const m = CDX.createMeta();
-  eq(m.tutorialStep, 0); eq(m.tutorialSeen, false); eq(m.seenLevels[1], true); eq(m.totalShots, 0); eq(m.earlyFailStreak, 0);
+  eq(m.tutorialStep, 0); eq(m.tutorialSeen, false); eq(m.rewardHintSeen, false); eq(m.seenLevels[1], true); eq(m.totalShots, 0); eq(m.earlyFailStreak, 0);
   eq(m.dailyPlayed, []); eq(m.bestStage, 0); eq(m.bestScore, 0);
+});
+
+test('new achievement set covers nuclear exits, 1000 single shot, 20-cracker stage, level 7 and 30/50 stages', () => {
+  const m = CDX.createMeta(); const s = S('shuai', []);
+  CDX.onEvents(m, s, Array.from({ length: 12 }, () => ({ type: 'exit' }))); ok(m.achievements.hebao);
+  CDX.onEvents(m, s, [{ type: 'gain', amount: 1000 }]); ok(m.achievements.qianfu);
+  CDX.onEvents(m, s, [{ type: 'merge', level: 7 }]); ok(m.achievements.hundun);
+  s.ring = Array.from({ length: 20 }, () => ({ id: 'shuai', charms: [] }));
+  CDX.onEvents(m, s, [{ type: 'stageEnd', stage: 1, stageNow: 2 }]); ok(m.achievements.pao20);
+  CDX.onEvents(m, s, [{ type: 'stageEnd', stage: 30, stageNow: 31 }]); ok(m.achievements.shoudao30);
+  CDX.onEvents(m, s, [{ type: 'stageEnd', stage: 50, stageNow: 51 }]); ok(m.achievements.shoudao50);
+  eq(C.achievements.length, 19);
+});
+
+test('old meta without the reward-hint flag does not replay the first-reward tutorial hint', () => {
+  ok(CDX.migrateMeta({ tutorialSeen: true, tutorialStep: 5 }).rewardHintSeen);
 });
 
 test('new run unlocks starting ring and marks an offered card as seen', () => {
@@ -49,7 +65,7 @@ test('cumulative shot achievements are progressive 100/1000/10000/100000', () =>
     prev = t[0];
   });
   eq(prev, 100000);
-  eq(C.achievements.length, 13);
+  eq(C.achievements.length, 19);
 });
 
 test('offer events unlock cards; all 29 unlocks 博览群炮 achievement', () => {
@@ -58,7 +74,7 @@ test('offer events unlock cards; all 29 unlocks 博览群炮 achievement', () =>
   const offer = { stage: 3, bonus: false, choices: CR.order.map(id => ({ kind: 'cracker', id: id })).concat(CH.order.map(id => ({ kind: 'charm', id: id }))) };
   const ev = [{ type: 'offer', offer: offer }];
   const out = CDX.onEvents(m, s, ev);
-  eq(Object.keys(m.seenCrackers).length, 29); eq(Object.keys(m.seenCharms).length, 25);
+  eq(Object.keys(m.seenCrackers).length, 29); eq(Object.keys(m.seenCharms).length, 24);
   ok(m.achievements.bolan); ok(out.achievements.indexOf('bolan') >= 0);
   ok(out.notifications.length > 0);
 });

@@ -25,12 +25,12 @@ function nz(board) { const o = {}; board.forEach((v, i) => { if (v) o[i] = v; })
 function types(ev) { return ev.map(e => e.type); }
 function exits(ev) { return ev.filter(e => e.type === 'exit'); }
 
-test('config: 5×5, 7 shots, 3 lamps, 5 starting beasts, 29 crackers and 25 charms', () => {
+test('config: 5×5, 7 shots, 3 lamps, 5 starting beasts, 29 crackers and 24 charms', () => {
   eq(C.boardSize, 5); eq(C.cellCount, 25); eq(C.shotsPerStage, 7); eq(C.startLamps, 3); eq(C.maxLamps, 3);
   eq(C.startBeasts, 5); eq(C.ringMin, 2); eq(C.maxLevel, 7);
-  eq(CR.order.length, 29); eq(CH.order.length, 25); eq(C.ringStart.join(','), 'shuai,bee,shuai');
+  eq(CR.order.length, 29); eq(CH.order.length, 24); eq(C.ringStart.join(','), 'shuai,bee,shuai');
   eq(C.rarityWeights.common, 12); eq(C.rarityWeights.rare, 5); eq(C.rarityWeights.legend, 1);
-  eq(C.mergeFortuneBase, 2); eq(C.spawnTwoFromStage, 3); eq(C.spawnTwoEvery, 3);
+  eq(C.spawnTwoFromStage, 3); eq(C.spawnTwoEvery, 3);
 });
 
 test('createState: 5 level-1 beasts, 2 public next cells, ring and index', () => {
@@ -314,7 +314,7 @@ test('礼花盒: pushes all eight neighbours; surrounding edge exits work', () =
 test('仙女棒: pulls distance-2 orthogonals first, then pushes the four adjacent cells', () => {
   const s = S('xiannv', [[2, 1], [7, 1]]);
   G.step(s, 12);
-  eq(nz(s.board), { 2: 2 }); eq(s.score, 2);
+  eq(nz(s.board), { 2: 2 }); eq(s.score, 4);
 });
 
 test('地老鼠: rotates surrounding eight clockwise, then pushes orthogonals', () => {
@@ -340,7 +340,7 @@ test('四方箭: pushes only the nearest beast in each of the four directions', 
   eq(nz(s.board), { 2: 1, 8: 1, 16: 1, 22: 1 });
   s = S('sifang', [[7, 1], [2, 1]]);
   G.step(s, 12);
-  eq(nz(s.board), { 2: 2 }); eq(s.score, 2); // near 7 merges into 2
+  eq(nz(s.board), { 2: 2 }); eq(s.score, 4); // 合到 2 级 = 推出 2 级的 4 分
 });
 
 test('旋风腿: slides adjacent beasts until blocked or out; does not merge', () => {
@@ -408,14 +408,7 @@ test('影子炮: replays the last non-shadow effect with the shadow’s own char
   G.step(s, 12); eq(s.lastCracker, 'shuai');
 });
 
-/* ---------- 25 种附魔 ---------- */
-test('重响: a push can move up to two cells', () => {
-  const a = S('shuai', [[7, 1]]);
-  G.step(a, 12); eq(nz(a.board), { 2: 1 });
-  const b = S('shuai', [[7, 1]], ['chongxiang']);
-  G.step(b, 12); eq(nz(b.board), {}); eq(b.score, 1);
-});
-
+/* ---------- 24 种附魔 ---------- */
 test('远响 only doubles shape and pull points, no per-shot bonus', () => {
   let s = S('shuai', [[2, 1]], ['yuanxiang']);
   G.step(s, 12); eq(nz(s.board), {}); eq(s.score, 1); // 离场 1；距离翻倍命中 2
@@ -450,7 +443,7 @@ test('捎带: after the shot, removes all lowest-level beasts beside the blast',
 test('贪吃: pays 4^(old level-1) whenever this cracker causes a merge', () => {
   const s = S('shuai', [[7, 1], [2, 1]], ['tanchi']);
   const ev = G.step(s, 12);
-  eq(nz(s.board), { 2: 2 }); eq(s.score, 3); // 合成 2 + 贪吃 1
+  eq(nz(s.board), { 2: 2 }); eq(s.score, 5); // 合成 2 级 4 + 贪吃按原 1 级 1
   ok(ev.some(e => e.type === 'bonus' && e.id === 'tanchi'));
 });
 
@@ -489,16 +482,16 @@ test('镜像: re-explodes at the left-right symmetric empty cell, without 连响
   ok(ev3.some(e => e.type === 'blast' && e.source === 'mirror') || true);
 });
 
-test('merge scoring 2^(new level-1), 升华 two levels; 喜上加喜 triples exits only when the shot merged', () => {
+test('merge scoring is the upgraded unit’s exit fortune; 升华 two levels; 喜上加喜 triples exits only when the shot merged', () => {
   let s = S('shuai', [[7, 1], [2, 1]], ['xixi']);
-  G.step(s, 12); eq(nz(s.board), { 2: 2 }); eq(s.score, 2); // 只合成、没离场：不触发喜上加喜
+  G.step(s, 12); eq(nz(s.board), { 2: 2 }); eq(s.score, 4); // 只合成、没离场：不触发喜上加喜
   s = S('shuai', [[7, 1], [2, 1]], ['shenghua']);
-  G.step(s, 12); eq(nz(s.board), { 2: 3 }); eq(s.score, 4);
+  G.step(s, 12); eq(nz(s.board), { 2: 3 }); eq(s.score, 16);
   s = S('shuai', [[7, 1], [2, 1]], ['xixi', 'shenghua']);
-  G.step(s, 12); eq(nz(s.board), { 2: 3 }); eq(s.score, 4);
+  G.step(s, 12); eq(nz(s.board), { 2: 3 }); eq(s.score, 16);
   s = S('shuai', [[2, 1], [12, 1], [17, 1]], ['xixi']);
-  G.step(s, 7); // 2 离场 1、12 撞 17 合成：离场 1×3 + 合成 2
-  eq(nz(s.board), { 17: 2 }); eq(s.score, 5);
+  G.step(s, 7); // 2 离场 1、12 撞 17 合成 2 级：离场 1×3 + 合成 4
+  eq(nz(s.board), { 17: 2 }); eq(s.score, 7);
 });
 
 test('升龙炮 upgrades every highest-level beast beside the blast, then pushes eight', () => {
@@ -521,21 +514,31 @@ test('金蟾炮 upgrades every level-1 beside the blast; 震天雷 removes every
 test('连连看 pairs every lowest-level beast on the board without pushing', () => {
   const s = S('lianliankan', [[0, 1], [1, 1], [2, 1], [3, 1], [10, 2]]);
   const ev = G.step(s, 12);
-  eq(nz(s.board), { 1: 2, 3: 2, 10: 2 }); eq(s.score, 4);
+  eq(nz(s.board), { 1: 2, 3: 2, 10: 2 }); eq(s.score, 8);
   eq(ev.filter(e => e.type === 'merge').length, 2);
 });
 
 test('聚义炮 pairs every same-level group in the surrounding eight', () => {
   const s = S('juyi', [[6, 1], [8, 1], [16, 2], [18, 2]]);
   const ev = G.step(s, 12);
-  eq(nz(s.board), { 8: 2, 16: 3 }); eq(s.score, 6);
+  eq(nz(s.board), { 8: 2, 16: 3 }); eq(s.score, 20);
   eq(ev.filter(e => e.type === 'merge').length, 2);
+});
+
+test('千金坠 falls from bottom to top, closes gaps, and merges same levels while falling', () => {
+  let s = S('qianjinzhui', [[17, 1], [22, 1]]);
+  G.step(s, 0);
+  eq(nz(s.board), { 22: 2 }); eq(s.score, 4); // 17 落到 22，同级合并
+  s = S('qianjinzhui', [[12, 1], [17, 1]]);
+  G.step(s, 0);
+  eq(nz(s.board), { 17: 1, 22: 1 }); eq(s.score, 0); // 下往上：17 先落，12 随后补位，不留空档
+  eq(CH.defs.shenghua.rarity, 'legend');
 });
 
 test('跳蛙炮 jumps two cells, merges equal landings and exits off-board landings', () => {
   let s = S('tiaowa', [[12, 1], [22, 1]]);
   let ev = G.step(s, 7);
-  eq(nz(s.board), { 22: 2 }); eq(s.score, 2);
+  eq(nz(s.board), { 22: 2 }); eq(s.score, 4);
   eq(ev.filter(e => e.type === 'merge').length, 1);
   s = S('tiaowa', [[2, 1]]);
   ev = G.step(s, 7);
@@ -562,13 +565,14 @@ test('stage 3+: every third shot puts one level-2 in the next batch; stage 1–2
   eq(s.nextTwo, 0);
 });
 
-test('回礼: one fewer next batch, +8 now, or deferred to the next stage on the last shot', () => {
+test('回礼: one fewer next batch, +8 immediately even on the last shot', () => {
   let s = S('shuai', [[7, 1], [2, 1]], ['huili']);
   G.step(s, 12);
-  eq(s.next.length, G.spawnCount(1) - 1); eq(s.score, 10);
-  s = S('shuai', [[7, 1], [2, 1]], ['huili'], { turn: 6, stage: 1, stageBase: 0, score: 0, lamps: 3 });
+  eq(s.next.length, G.spawnCount(1) - 1); eq(s.score, 12);
+  s = S('shuai', [[7, 1], [2, 1]], ['huili'], { turn: 6, stage: 2, stageBase: 0, score: 0, lamps: 3 });
   G.step(s, 12);
-  eq(s.score, 10); eq(s.stage, 2); eq(s.stageBase, 2); eq(s.score - s.stageBase, 8); eq(s.lamps, 2);
+  // 合成 4 + 回礼 8 都立刻算进本关，所以本关 12 分达标，不熄灯。
+  eq(s.score, 12); eq(s.stage, 3); eq(s.stageBase, 12); eq(s.score - s.stageBase, 0); eq(s.lamps, 3);
 });
 
 test('催熟 upgrades every lowest adjacent beast and adds 4; 团圆 pairs every same-level group beside the blast', () => {
@@ -578,7 +582,7 @@ test('催熟 upgrades every lowest adjacent beast and adds 4; 团圆 pairs every
   ok(ev.some(e => e.type === 'bonus' && e.id === 'cuishu'));
   s = S('yingzi', [[7, 1], [11, 1]], ['tuanyuan'], { lastCracker: 'yingzi' });
   G.step(s, 12);
-  eq(nz(s.board), { 11: 2 }); eq(s.score, 2);
+  eq(nz(s.board), { 11: 2 }); eq(s.score, 4);
 });
 
 test('连响 always repeats the same blast, with no odd-shot or extra-reach rule', () => {
@@ -594,7 +598,7 @@ test('影子炮 + 镜像 + 连响 + 硬推 combination terminates and produces v
   const s = G.createState({ seedSpawn: 'combo-spawn', seedOffer: 'combo-offer' });
   s.ring = [
     { id: 'yingzi', charms: ['lianxiang', 'jingxiang'] },
-    { id: 'yingzi', charms: ['chongxiang', 'yingtui'] },
+    { id: 'yingzi', charms: ['yingtui'] },
     { id: 'lihua', charms: ['yuanxiang', 'yuanquan'] }
   ];
   s.index = 0; s.lastCracker = 'manxing';
@@ -686,7 +690,7 @@ test('ascension 2 changes a stage to 6 shots, not the ring cap', () => {
   eq(G.applyOffer(s, 0).ok, true); eq(s.ring.length, 12);
 });
 
-test('every one of the 29 crackers and 25 charms executes on a mixed board', () => {
+test('every one of the 29 crackers and 24 charms executes on a mixed board', () => {
   const cells = [[2, 1], [6, 2], [7, 1], [8, 3], [10, 1], [11, 2], [13, 1], [14, 3], [16, 2], [17, 1], [18, 3], [22, 2], [0, 4], [4, 4], [20, 4], [24, 4]];
   CR.order.forEach(id => {
     const s = S(id, cells, []);

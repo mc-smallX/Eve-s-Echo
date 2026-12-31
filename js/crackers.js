@@ -88,7 +88,7 @@
     },
     qianjinzhui: {
       id: 'qianjinzhui', name: '千斤坠', rarity: 'rare', rate: 1.9, short: '坠', glyph: '坠', color: '#c7a9ff',
-      desc: '全盘下落一格，最下排不动',
+      desc: '全盘下落一格，最下排不动；从下往上判定，下落中同级合并',
       run: function (ctx) { ctx.boardFall(); }
     },
     zhentian: {

@@ -2,6 +2,8 @@
 (function (root) {
   'use strict';
   var doc = root.document;
+  var speed = 1;
+  function setSpeed(mult) { speed = (typeof mult === 'number' && isFinite(mult) && mult > 0) ? mult : 1; }
   function reduced() { return !!(doc && doc.body && doc.body.classList.contains('reduce-motion')); }
   function center(boardEl, cell) {
     if (!boardEl) return null;
@@ -18,7 +20,7 @@
   function pulse(boardEl, cell, cls) {
     var el = boardEl.querySelector('.cell[data-cell="' + cell + '"]'); if (!el) return;
     el.classList.remove(cls || 'fx-pulse'); void el.offsetWidth; el.classList.add(cls || 'fx-pulse');
-    setTimeout(function () { if (el) el.classList.remove(cls || 'fx-pulse'); }, 360);
+    setTimeout(function () { if (el) el.classList.remove(cls || 'fx-pulse'); }, 360 * speed);
   }
   function floatText(boardEl, cell, text, cls) {
     var c = center(boardEl, cell); if (!c) return;
@@ -28,8 +30,8 @@
     el.style.left = c.x + 'px'; el.style.top = c.y + 'px';
     layer(boardEl).appendChild(el);
     var a = null;
-    try { a = el.animate([{ transform: 'translate(-50%,-50%) scale(.85)', opacity: 0.95 }, { transform: 'translate(-50%,-120%) scale(1.05)', opacity: 0 }], { duration: 650, easing: 'ease-out', fill: 'forwards' }); } catch (e) {}
-    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 680);
+    try { a = el.animate([{ transform: 'translate(-50%,-50%) scale(.85)', opacity: 0.95 }, { transform: 'translate(-50%,-120%) scale(1.05)', opacity: 0 }], { duration: 650 * speed, easing: 'ease-out', fill: 'forwards' }); } catch (e) {}
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 680 * speed);
     return a;
   }
   function dimCell(boardEl, cell) {
@@ -50,10 +52,10 @@
       var an = el.animate([
         { transform: 'translate(-50%,-50%)', opacity: 0.9 },
         { transform: 'translate(calc(-50% + ' + (b.x - a.x) + 'px),calc(-50% + ' + (b.y - a.y) + 'px))', opacity: 0.55 }
-      ], { duration: 160, easing: 'ease-out', fill: 'forwards' });
+      ], { duration: 160 * speed, easing: 'ease-out', fill: 'forwards' });
       if (anims) anims.push(an);
     } catch (e) {}
-    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 180);
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 180 * speed);
   }
   function spawnGhost(boardEl, cell, level) {
     var c = center(boardEl, cell); if (!c) return;
@@ -65,14 +67,14 @@
     el.style.left = c.x + 'px'; el.style.top = c.y + 'px';
     layer(boardEl).appendChild(el);
     var an = null;
-    try { an = el.animate([{ transform: 'translate(-50%,-50%) scale(.2)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 0.85 }], { duration: 180, fill: 'forwards' }); } catch (e) {}
-    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 200);
+    try { an = el.animate([{ transform: 'translate(-50%,-50%) scale(.2)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 0.85 }], { duration: 180 * speed, fill: 'forwards' }); } catch (e) {}
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 200 * speed);
     return an;
   }
   function shake(boardEl) {
     if (!boardEl || reduced()) return;
     boardEl.classList.remove('fx-shake'); void boardEl.offsetWidth; boardEl.classList.add('fx-shake');
-    setTimeout(function () { boardEl.classList.remove('fx-shake'); }, 330);
+    setTimeout(function () { boardEl.classList.remove('fx-shake'); }, 330 * speed);
   }
   function playEvents(events, opts) {
     opts = opts || {};
@@ -82,8 +84,9 @@
     var anims = [];
     var done = false, paused = false, raf = 0, start = 0, pausedAt = 0, pausedTotal = 0, next = 0;
     var visual = events.slice();
-    var gap = Math.max(16, Math.min(80, 700 / Math.max(1, visual.length)));
-    var total = Math.max(180, visual.length * gap + 220);
+    var baseGap = Math.max(16, Math.min(80, 700 / Math.max(1, visual.length)));
+    var gap = baseGap * speed;
+    var total = Math.max(180 * speed, visual.length * gap + 220 * speed);
     var exitStep = 0, exitCount = events.filter(function (e) { return e.type === 'exit'; }).length;
     function cue(e) {
       if (!e) return;
@@ -157,7 +160,7 @@
     };
     if (reduced()) {
       // 减少动态效果：不做滑动、震屏和烟花；规则结果仍立刻呈现，声音仍保留。
-      setTimeout(function () { finish(); }, 160);
+      setTimeout(function () { finish(); }, 160 * speed);
     } else {
       start = performance.now(); raf = requestAnimationFrame(loop);
       if (exitCount >= 3) setTimeout(function () { if (!done) shake(boardEl); }, Math.min(180, total / 3));
@@ -173,11 +176,11 @@
       s.style.setProperty('--a', (i * 11.25 + Math.random() * 7) + 'deg');
       s.style.setProperty('--d', (55 + Math.random() * 80) + 'px');
       s.style.setProperty('--h', (20 + Math.random() * 40) + 'deg');
-      s.style.setProperty('--t', (0.55 + Math.random() * 0.65) + 's');
+      s.style.setProperty('--t', ((0.55 + Math.random() * 0.65) * speed) + 's');
       host.appendChild(s);
     }
     doc.body.appendChild(host);
-    var done = false, paused = false, remaining = 1500, started = Date.now();
+    var done = false, paused = false, remaining = 1500 * speed, started = Date.now();
     function finish() { if (done) return; done = true; clearTimeout(t); if (host.parentNode) host.parentNode.removeChild(host); if (onDone) onDone(); }
     function arm() { started = Date.now(); t = setTimeout(finish, remaining); }
     var t; arm();
@@ -192,7 +195,7 @@
     if (reduced()) return;
     var el = doc.createElement('div'); el.className = 'fx-egg ' + cls; el.textContent = text;
     doc.body.appendChild(el);
-    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, ms || 1800);
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, (ms || 1800) * speed);
   }
   function hangFirecrackers() { temporaryOverlay('fx-hang', '一串鞭', 2000); }
   function dropFu() { temporaryOverlay('fx-fu', '福', 2000); }
@@ -201,7 +204,7 @@
 
   root.YG = root.YG || {};
   root.YG.fx = {
-    reduced: reduced, playEvents: playEvents, fireworks: fireworks, pulse: pulse,
+    reduced: reduced, setSpeed: setSpeed, playEvents: playEvents, fireworks: fireworks, pulse: pulse,
     floatText: floatText, shake: shake, hangFirecrackers: hangFirecrackers,
     dropFu: dropFu, redPackets: redPackets, hiddenBlessing: hiddenBlessing
   };

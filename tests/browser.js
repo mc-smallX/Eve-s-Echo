@@ -54,27 +54,43 @@ function check(name, cond, detail) { checks.push({ name, ok: !!cond, detail: det
     await send('Page.enable'); await send('Runtime.enable'); await send('Log.enable'); await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
     await send('Page.navigate', { url: URLBASE }); await sleep(1200);
 
-    const home = await evalJS(`({screen:YXSS.app.screen,title:document.querySelector('.home-hero h1')?.innerText,en:document.querySelector('.home-en')?.innerText,docTitle:document.title,buttons:[...document.querySelectorAll('#screen-home [data-action]')].map(x=>x.dataset.action),docW:document.documentElement.scrollWidth,winW:innerWidth,to:YXSS.app.recipient})`);
+    const home = await evalJS(`({screen:YXSS.app.screen,title:document.querySelector('.home-hero h1')?.innerText,en:document.querySelector('.home-en')?.innerText,docTitle:document.title,buttons:[...document.querySelectorAll('#screen-home [data-action]')].map(x=>x.dataset.action),docW:document.documentElement.scrollWidth,winW:innerWidth,to:YXSS.app.recipient,docH:document.documentElement.scrollHeight,innerH:innerHeight})`);
     check('home renders title and the four entries', home.screen === 'home' && /一响守岁/.test(String(home.title || '').replace(/\s+/g, '')) && home.buttons.includes('startEndless') && home.buttons.includes('startDaily') && home.buttons.includes('openLetter') && home.buttons.includes('openCodex'), JSON.stringify({ title: home.title, buttons: home.buttons }));
     check("game English name is Eve's Echo in the page and home title", home.en === "Eve's Echo" && /Eve's Echo/.test(home.docTitle), JSON.stringify({ en: home.en, docTitle: home.docTitle }));
-    check('home reads ?to= safely and has no horizontal overflow', home.to === '小周' && home.docW <= home.winW, JSON.stringify(home));
-    const ascUI = await evalJS(`({n:document.querySelectorAll('.asc-btn').length,label:document.querySelector('.asc-head b')?.innerText,records:[...document.querySelectorAll('.record-item span')].map(x=>x.innerText)})`);
-    check('home offers normal + ascension 1–5 and records the best single shot', ascUI.n === 6 && ascUI.label === '普通' && ascUI.records.includes('单次最多'), JSON.stringify(ascUI));
-    await click('.asc-btn[data-ascension="5"]'); await sleep(150);
-    check('selecting ascension 5 updates the start mode', await evalJS(`YXSS.app.ascension === 5 && document.querySelector('.asc-head b')?.innerText === '进阶 5'`));
-    await click('.asc-btn[data-ascension="0"]'); await sleep(150);
-    check('returns to normal mode before starting', await evalJS(`YXSS.app.ascension === 0`));
+    check('home reads ?to= safely, fits one phone screen and has no horizontal overflow', home.to === '小周' && home.docW <= home.winW && home.docH <= home.innerH + 1, JSON.stringify(home));
+
+    // Animation speed is adjustable; the default stays at the current fastest speed.
+    await click('#speedBtn'); await sleep(200);
+    const speedModal = await evalJS(`({open:!!document.querySelector('.modal'),opts:[...document.querySelectorAll('[data-action="setAnimSpeed"]')].map(x=>x.dataset.animSpeed),text:document.querySelector('.modal')?.innerText||'',cur:YXSS.app.settings.animSpeed})`);
+    check('animation speed opens with slow / standard / fast options', speedModal.open && speedModal.opts.join(',') === 'slow,normal,fast' && speedModal.cur === 'fast' && /动画速度/.test(speedModal.text), JSON.stringify(speedModal));
+    await shot('01b-speed.png');
+    await click('[data-action="setAnimSpeed"][data-anim-speed="slow"]'); await sleep(200);
+    const slowSpeed = await evalJS(`({speed:YXSS.app.settings.animSpeed,dataset:document.body.dataset.animSpeed,varv:getComputedStyle(document.documentElement).getPropertyValue('--anim-speed').trim(),open:!!document.querySelector('.modal')})`);
+    check('setting the slow animation speed persists and updates the CSS animation multiplier', slowSpeed.speed === 'slow' && slowSpeed.dataset === 'slow' && slowSpeed.varv === '2' && !slowSpeed.open, JSON.stringify(slowSpeed));
+    await click('#speedBtn'); await sleep(150);
+    await click('[data-action="setAnimSpeed"][data-anim-speed="fast"]'); await sleep(150);
+    check('animation speed can be restored to the original fast speed', await evalJS(`YXSS.app.settings.animSpeed === 'fast' && document.body.dataset.animSpeed === 'fast'`));
+    const homeInfo = await evalJS(`({ascBox:document.querySelectorAll('.home-ascension .asc-btn').length,records:[...document.querySelectorAll('.record-item span')].map(x=>x.innerText)})`);
+    check('home is clean: no inline ascension box, record still shows 单次最多', homeInfo.ascBox === 0 && homeInfo.records.includes('单次最多'), JSON.stringify(homeInfo));
+    await sleep(1300);
     await shot('01-home.png');
     await shot('01-home-full.png', true);
 
-    await click('[data-action="startEndless"]'); await sleep(500);
+    await click('[data-action="startEndless"]'); await sleep(200);
+    const startPicker = await evalJS(`({open:!!document.querySelector('.modal'),buttons:document.querySelectorAll('.asc-btn[data-action="pickStartAscension"]').length,label:document.querySelector('.asc-head b')?.innerText,confirm:!!document.querySelector('[data-action="confirmStartRun"]')})`);
+    check('starting a new run opens the ascension box in a picker', startPicker.open && startPicker.buttons === 6 && startPicker.label === '普通' && startPicker.confirm, JSON.stringify(startPicker));
+    await click('.asc-btn[data-action="pickStartAscension"][data-ascension="5"]'); await sleep(150);
+    check('selecting ascension 5 in the start picker updates the mode', await evalJS(`YXSS.app.ascension === 5 && document.querySelector('.asc-head b')?.innerText === '进阶 5'`));
+    await shot('01c-asc-picker.png');
+    await click('.asc-btn[data-action="pickStartAscension"][data-ascension="0"]'); await sleep(150);
+    await click('[data-action="confirmStartRun"]'); await sleep(500);
     let g = await evaluateGame();
     const ask = await evalJS(`({open:!!document.querySelector('.tutorial-ask'),seen:YXSS.app.meta.tutorialSeen,newBtn:!!document.querySelector('[data-action="tutorialNew"]'),oldBtn:!!document.querySelector('[data-action="tutorialVeteran"]'),guide:!!document.querySelector('.tutorial-steps')})`);
     check('first run asks newbie or veteran before showing the guide', g.screen === 'game' && ask.open && !ask.seen && ask.newBtn && ask.oldBtn && !ask.guide, JSON.stringify(ask));
     await shot('02-ask.png');
     await click('[data-action="tutorialNew"]'); await sleep(350);
     const coach = await evalJS(`({modal:!!document.querySelector('.modal'),open:!!document.querySelector('.tutorial-hint.coach'),text:document.querySelector('.tutorial-hint')?.innerText||'',cells:document.querySelectorAll('.cell.tutorial-cell').length,steps:document.querySelectorAll('.tutorial-steps').length,seen:YXSS.app.meta.tutorialSeen,step:YXSS.app.meta.tutorialStep})`);
-    check('choosing newbie starts a hands-on coach, not a rules modal', !coach.modal && coach.open && coach.cells > 0 && coach.steps === 0 && /放一响/.test(coach.text) && /点发光的空格/.test(coach.text) && coach.seen === true && coach.step === 0, JSON.stringify(coach));
+    check('choosing newbie starts a hands-on coach, not a rules modal', !coach.modal && coach.open && coach.cells > 0 && coach.steps === 0 && /第一响/.test(coach.text) && /点发光的空格/.test(coach.text) && coach.seen === true && coach.step === 0, JSON.stringify(coach));
     check('new game: 5×5 board, 3 planned crackers, 25 cells', g.screen === 'game' && g.mode === 'idle' && g.cells === 25 && g.ring === 3, JSON.stringify(g));
     const noticePos = await evalJS(`(()=>{const el=document.getElementById('noticeRoot');const cs=getComputedStyle(el);return {top:cs.top,bottom:cs.bottom,screen:document.body.dataset.screen};})()`);
     check('in-game unlock notices sit below the stage/score instead of covering them', noticePos.screen === 'game' && parseFloat(noticePos.top) > 400 && parseFloat(noticePos.bottom) > 0, JSON.stringify(noticePos));
@@ -107,16 +123,20 @@ function check(name, cond, detail) { checks.push({ name, ok: !!cond, detail: det
     await click('[data-action="closeModal"]'); await sleep(150);
 
     const k2 = await evalJS(`({coach:!!document.querySelector('.tutorial-hint.coach'),text:document.querySelector('.tutorial-hint')?.innerText||'',step:YXSS.app.meta.tutorialStep})`);
-    check('after the ring inspection the coach teaches pushing and fortune', k2.coach && k2.step === 2 && /推/.test(k2.text) && /福气/.test(k2.text), JSON.stringify(k2));
+    check('after the ring inspection the coach teaches pushing, merge value and fortune', k2.coach && k2.step === 2 && /推/.test(k2.text) && /福气/.test(k2.text) && /升级后/.test(k2.text) && /推出分数/.test(k2.text), JSON.stringify(k2));
     await shot('02d-knowledge.png');
     await click('[data-action="tutorialNext"]'); await sleep(200);
     const k3 = await evalJS(`({text:document.querySelector('.tutorial-hint')?.innerText||'',step:YXSS.app.meta.tutorialStep})`);
     check('the coach then teaches stages and three lamps', k3.step === 3 && /7 响/.test(k3.text) && /三盏灯/.test(k3.text), JSON.stringify(k3));
     await click('[data-action="tutorialNext"]'); await sleep(200);
-    const k4 = await evalJS(`({text:document.querySelector('.tutorial-hint')?.innerText||'',step:YXSS.app.meta.tutorialStep})`);
-    check('the coach then teaches enchantment', k4.step === 4 && /附魔/.test(k4.text) && /炮/.test(k4.text), JSON.stringify(k4));
-    await click('[data-action="tutorialNext"]'); await sleep(200);
-    check('finishing the coach hides it', await evalJS(`!document.querySelector('.tutorial-hint') && YXSS.app.meta.tutorialStep === 5`));
+    check('finishing the forced day-one coach hides it; enchantment waits for the first reward', await evalJS(`!document.querySelector('.tutorial-hint') && YXSS.app.meta.tutorialStep === 5`));
+
+    // The first reward teaches enchantments just in time, instead of during the opening coach.
+    await evalJS(`(()=>{const G=YG.core,S=YXSS.app;S.meta.rewardHintSeen=false;S.run.offer=G.makeOffer(S.run,S.run.stage,false);S.mode='reward';S.rewardGuardUntil=0;S.rewardPick=null;YXSS.render();})()`); await sleep(250);
+    const firstRewardHint = await evalJS(`document.querySelector('.reward-prompt')?.innerText||''`);
+    check('the first reward shows a just-in-time enchantment hint', /第一次四选一/.test(firstRewardHint) && /附魔/.test(firstRewardHint) && /炮/.test(firstRewardHint), firstRewardHint);
+    await shot('04b-first-reward.png');
+    await evalJS(`(()=>{const S=YXSS.app;S.meta.rewardHintSeen=true;S.run.offer=null;S.mode='idle';S.rewardPick=null;YXSS.render();})()`); await sleep(200);
 
     // Beast value is shown as a number, not as the 4^(level-1) formula.
     await click('.cell.is-beast'); await sleep(200);
@@ -138,6 +158,8 @@ function check(name, cond, detail) { checks.push({ name, ok: !!cond, detail: det
     g = await evalJS(`({mode:YXSS.app.mode, stage:YXSS.app.run.stage, offer:!!YXSS.app.run.offer, sheet:!!document.querySelector('.reward-sheet'), cards:document.querySelectorAll('.reward-card').length, guard:YXSS.app.rewardGuardUntil-Date.now()})`);
     check('a stage-completing shot goes through stage rise to a 4-card reward sheet', g.mode === 'reward' && g.stage === 2 && g.offer && g.sheet && g.cards === 4, JSON.stringify(g));
     await shot('04-reward.png');
+    const rewardHud = await evalJS(`({stage:document.querySelector('.gstage')?.innerText||'',target:document.querySelector('.stage-target')?.innerText||'',side:document.querySelector('.side-note-target')?.innerText||'',shots:document.querySelector('.shots-left')?.innerText||''})`);
+    check('the reward screen keeps showing the stage just cleared, not the next stage', /第 1 关/.test(rewardHud.stage) && !/第 2 关/.test(rewardHud.stage) && /\/4/.test(rewardHud.target) && /刚守住/.test(rewardHud.side) && /奖励/.test(rewardHud.shots), JSON.stringify(rewardHud));
 
     // 390×667 reward/board layout.
     await setViewport(390, 667); await sleep(500);
@@ -183,15 +205,23 @@ function check(name, cond, detail) { checks.push({ name, ok: !!cond, detail: det
     check('codex renders 29 cracker cards, 5 tabs and locked silhouettes', codex.screen === 'codex' && codex.cards === 29 && codex.tabs === 5 && codex.locked > 0, JSON.stringify(codex));
     await shot('06-codex.png', true);
     await click('[data-codex-tab="charms"]'); await sleep(250);
-    check('codex switches to charms', await evalJS(`document.querySelectorAll('.codex-card').length === 25`));
+    check('codex switches to charms', await evalJS(`document.querySelectorAll('.codex-card').length === 24`));
     await click('[data-codex-tab="achievements"]'); await sleep(250);
     const achTab = await evalJS(`({n:document.querySelectorAll('.ach-item').length,text:document.querySelector('.ach-list')?.innerText||''})`);
-    check('achievements tab shows the progressive 100/1000/10000/100000 shot milestones', achTab.n === 13 && /100/.test(achTab.text) && /1000/.test(achTab.text) && /10000/.test(achTab.text) && /100000/.test(achTab.text) && /百炮齐鸣/.test(achTab.text), JSON.stringify({ n: achTab.n }));
+    check('achievements tab shows the progressive 100/1000/10000/100000 shot milestones', achTab.n === 19 && /100/.test(achTab.text) && /1000/.test(achTab.text) && /10000/.test(achTab.text) && /100000/.test(achTab.text) && /百炮齐鸣/.test(achTab.text), JSON.stringify({ n: achTab.n }));
     await shot('06b-achievements.png');
     await click('[data-codex-tab="beasts"]'); await sleep(250);
     check('codex switches to beasts', await evalJS(`document.querySelectorAll('.beast-card').length === 7`));
+    await click('.beast-card'); await sleep(200);
+    const beastCodexText = await evalJS(`document.querySelector('.modal')?.innerText||''`);
+    check('beast detail does not add the 七级混沌年最高级 sentence', !/七级/.test(beastCodexText) && !/是最高级/.test(beastCodexText) && /离场福气/.test(beastCodexText), beastCodexText);
+    await click('[data-action="closeModal"]'); await sleep(150);
     await click('[data-codex-tab="eggs"]'); await sleep(250);
     check('codex switches to eggs', await evalJS(`document.querySelectorAll('.egg-card').length === 5`));
+    await click('.egg-card'); await sleep(200);
+    const eggCodexText = await evalJS(`document.querySelector('.modal')?.innerText||''`);
+    check('egg detail no longer explains the silhouette rule', !/彩蛋只给/.test(eggCodexText) && !/解锁后才会/.test(eggCodexText), eggCodexText);
+    await click('[data-action="closeModal"]'); await sleep(150);
     await click('[data-action="backFrom"]'); await sleep(300);
     check('codex back goes home', await evalJS(`YXSS.app.screen === 'home'`));
     await click('[data-action="openLetter"]'); await sleep(300);
@@ -211,7 +241,7 @@ function check(name, cond, detail) { checks.push({ name, ok: !!cond, detail: det
     await click('[data-action="openHelp"]'); await sleep(250);
     check('rules modal opens and offers a hands-on replay', await evalJS(`!!document.querySelector('.modal') && !!document.querySelector('[data-action="replayTutorial"]') && !document.querySelector('[data-action="showTutorial"]')`));
     const helpText = await evalJS(`document.querySelector('.modal')?.innerText||''`);
-    check('rules text lists values without the exponent formula', !/4\^/.test(helpText) && /1、4、16、64、256、1024、4096/.test(helpText));
+    check('rules text lists values without the exponent formula or lamp-restore note', !/4\^/.test(helpText) && /1、4、16、64、256、1024、4096/.test(helpText) && !/恢复/.test(helpText));
     await click('[data-action="replayTutorial"]'); await sleep(300);
     const reTut = await evalJS(`({screen:YXSS.app.screen,open:!!document.querySelector('.tutorial-hint.coach'),cells:document.querySelectorAll('.cell.tutorial-cell').length,step:YXSS.app.meta.tutorialStep})`);
     check('replay returns to the board with a highlighted empty cell and coach', reTut.screen === 'game' && reTut.open && reTut.cells > 0 && reTut.step === 0, JSON.stringify(reTut));
@@ -223,6 +253,10 @@ function check(name, cond, detail) { checks.push({ name, ok: !!cond, detail: det
     const end = await evalJS(`({screen:YXSS.app.screen,stats:document.querySelectorAll('.end-stat').length,buttons:[...document.querySelectorAll('.end-actions [data-action]')].map(x=>x.dataset.action),share:!!document.querySelector('[data-action="shareRun"]')})`);
     check('end screen shows stats, three actions and copy/share', end.screen === 'end' && end.stats === 3 && end.buttons.includes('againRun') && end.buttons.includes('openLetter') && end.buttons.includes('goHome') && end.share, JSON.stringify(end));
     await shot('08-end.png');
+    await click('[data-action="againRun"]'); await sleep(200);
+    const againPicker = await evalJS(`({title:document.querySelector('.modal h2')?.innerText||'',buttons:document.querySelectorAll('.asc-btn[data-action="pickStartAscension"]').length,confirm:!!document.querySelector('[data-action="confirmStartRun"]')})`);
+    check('再来一局 also opens the ascension picker', /再来一局/.test(againPicker.title) && againPicker.buttons === 6 && againPicker.confirm, JSON.stringify(againPicker));
+    await click('[data-action="closeModal"]'); await sleep(150);
 
     // Restarting now fails the current run and shows the failure settlement; it does not silently replace it.
     await evalJS(`(()=>{const G=YG.core,S=YXSS.app;const st=G.createState({seedSpawn:'restart-browser',seedOffer:'restart-browser-o'});st.turn=3;st.stage=1;st.score=7;st.stats.maxShot=6;S.run=st;S.screen='game';S.mode='idle';S.meta.tutorialSeen=true;S.meta.tutorialStep=5;S.preview=null;S.rewardPick=null;YXSS.render();})()`); await sleep(250);
@@ -242,6 +276,7 @@ function check(name, cond, detail) { checks.push({ name, ok: !!cond, detail: det
     // and its cards ignore the first 0.4s.
     await evalJS(`(()=>{YXSS.app.meta.earlyFailStreak=2; YXSS.app.screen='home'; YXSS.app.mode='idle'; YXSS.render();})()`); await sleep(250);
     await click('[data-action="startEndless"]'); await sleep(120);
+    await click('[data-action="confirmStartRun"]'); await sleep(220);
     const bonus = await evalJS(`({mode:YXSS.app.mode,bonus:!!(YXSS.app.run.offer&&YXSS.app.run.offer.bonus),streak:YXSS.app.meta.earlyFailStreak,sheet:!!document.querySelector('.reward-sheet')})`);
     check('two early failures grant an opening bonus offer and reset the streak', bonus.mode === 'reward' && bonus.bonus && bonus.streak === 0 && bonus.sheet, JSON.stringify(bonus));
     const guardChoice = await evalJS(`(()=>{const r=YXSS.app.run; const i=r.offer.choices.findIndex(c=>c.kind==='cracker'); const el=document.querySelector('[data-offer-choice="'+i+'"]'); if(el) el.click(); return r.offer? {choice:i, ring:r.ring.length}:null;})()`);
@@ -277,6 +312,13 @@ function check(name, cond, detail) { checks.push({ name, ok: !!cond, detail: det
     await click('[data-action="confirmReward"]'); await sleep(450);
     const noCapAfter = await evalJS(`({ring:YXSS.app.run.ring.length,domRings:document.querySelectorAll('.ring-item').length,first:YXSS.app.run.ring[2].id,charms:YXSS.app.run.ring[2].charms,last:YXSS.app.run.ring[7]?.id,offer:!!YXSS.app.run.offer})`);
     check('confirming a cracker always appends and keeps the old ring intact', noCapAfter.ring === 8 && noCapAfter.domRings === 8 && noCapAfter.first === 'bee' && noCapAfter.charms.includes('tanchi') && noCapAfter.last === 'manxing' && !noCapAfter.offer, JSON.stringify(noCapAfter));
+
+    const ringFrame = await evalJS(`(()=>{const f=document.querySelector('.ring-frame'),r=document.querySelector('.ring-row');if(!f||!r)return {};return {frame:true,overflow:getComputedStyle(r).overflowX,sw:r.scrollWidth,cw:r.clientWidth};})()`);
+    check('a long ring stays inside a bounded draggable frame', ringFrame.frame && ringFrame.overflow === 'auto' && ringFrame.sw > ringFrame.cw, JSON.stringify(ringFrame));
+    await evalJS(`(()=>{const r=document.querySelector('.ring-row');r.scrollLeft=0;const pe=(t,x)=>new PointerEvent(t,{clientX:x,clientY:20,pointerId:77,pointerType:'mouse',button:0,bubbles:true,cancelable:true});const item=r.querySelector('.ring-item');item.dispatchEvent(pe('pointerdown',200));document.dispatchEvent(pe('pointermove',80));document.dispatchEvent(pe('pointerup',80));})()`); await sleep(120);
+    const ringDragged = await evalJS(`({left:document.querySelector('.ring-row')?.scrollLeft||0,modal:!!document.querySelector('.modal')})`);
+    check('dragging the ring scrolls it without opening a ring detail', ringDragged.left > 0 && !ringDragged.modal, JSON.stringify(ringDragged));
+    await shot('10c-long-ring.png');
 
     // Blocked policy: partial blocked shot is playable; a fully blocked no-op is refused with a reason.
     await evalJS(`(()=>{const G=YG.core,S=YXSS.app;const st=G.createState({seedSpawn:'blocked-browser',seedOffer:'blocked-browser-o'});st.board=new Array(25).fill(0);st.board[7]=2;st.board[2]=1;st.board[11]=1;st.next=[];st.ring=[{id:'shuai',charms:[]}];st.index=0;S.run=st;S.screen='game';S.mode='idle';S.preview=null;YXSS.render();})()`); await sleep(200);
@@ -356,8 +398,8 @@ function check(name, cond, detail) { checks.push({ name, ok: !!cond, detail: det
     await shot('10b-desktop-reward.png');
     await evalJS(`(()=>{const S=YXSS.app;S.run.offer=null;S.mode='idle';S.rewardPick=null;YXSS.render();})()`); await sleep(200);
     await evalJS(`(()=>{YXSS.app.screen='home'; YXSS.app.mode='idle'; YXSS.render();})()`); await sleep(350);
-    const dh = await evalJS(`(()=>{const hero=document.querySelector('.home-hero').getBoundingClientRect(), card=document.querySelector('.home-cover-card').getBoundingClientRect();return {hero:hero.toJSON(),card:card.toJSON(),docW:document.documentElement.scrollWidth,winW:innerWidth};})()`);
-    check('desktop home uses the old two-column cover layout', dh.docW <= dh.winW && dh.card.left > dh.hero.left + 200, JSON.stringify({ heroX: dh.hero.left, cardX: dh.card.left }));
+    const dh = await evalJS(`(()=>{const hero=document.querySelector('.home-hero').getBoundingClientRect(), card=document.querySelector('.home-cover-card').getBoundingClientRect(), actions=document.querySelector('.home-actions').getBoundingClientRect(), record=document.querySelector('.home-record').getBoundingClientRect();return {hero:hero.toJSON(),card:card.toJSON(),actions:actions.toJSON(),record:record.toJSON(),docW:document.documentElement.scrollWidth,winW:innerWidth,docH:document.documentElement.scrollHeight,innerH:innerHeight,gap:record.top-actions.bottom};})()`);
+    check('desktop home uses the old two-column cover layout and fits the screen', dh.docW <= dh.winW && dh.docH <= dh.innerH + 1 && dh.card.left > dh.hero.left + 200 && dh.gap < 32, JSON.stringify({ heroX: dh.hero.left, cardX: dh.card.left, docH: dh.docH, innerH: dh.innerH, gap: dh.gap }));
     await shot('11-desktop-home.png');
     await evalJS(`(()=>{YXSS.app.screen='codex'; YXSS.app.codexTab='crackers'; YXSS.render();})()`); await sleep(300);
     const dcodex = await evalJS(`({cols:getComputedStyle(document.querySelector('.codex-grid')).gridTemplateColumns.split(' ').length,cards:document.querySelectorAll('.codex-card').length})`);
@@ -396,6 +438,13 @@ function check(name, cond, detail) { checks.push({ name, ok: !!cond, detail: det
     await click('[data-action="tutorialVeteran"]'); await sleep(300);
     const veteran = await evalJS(`({ask:!!document.querySelector('.tutorial-ask'),guide:!!document.querySelector('.tutorial-steps'),hint:!!document.querySelector('.tutorial-hint'),seen:YXSS.app.meta.tutorialSeen,step:YXSS.app.meta.tutorialStep})`);
     check('veteran skips the guide and the inline first-shot hints', !veteran.ask && !veteran.guide && !veteran.hint && veteran.seen && veteran.step === 5, JSON.stringify(veteran));
+
+    // A seen guide can always be reopened from home, even with no active run.
+    await evalJS(`(()=>{YXSS.app.run=null;YXSS.app.screen='home';YXSS.app.mode='idle';YXSS.app.meta.earlyFailStreak=0;YXSS.app.meta.tutorialSeen=true;YXSS.app.meta.tutorialStep=5;YXSS.render();})()`); await sleep(200);
+    await click('#screen-home [data-action="startTutorial"]'); await sleep(150);
+    await click('[data-action="confirmStartRun"]'); await sleep(400);
+    const rehome = await evalJS(`({screen:YXSS.app.screen,run:!!YXSS.app.run,step:YXSS.app.meta.tutorialStep,seen:YXSS.app.meta.tutorialSeen,coach:!!document.querySelector('.tutorial-hint.coach'),text:document.querySelector('.tutorial-hint')?.innerText||''})`);
+    check('home 新手引导 reopens the hands-on coach with no active run', rehome.screen === 'game' && rehome.run && rehome.step === 0 && rehome.seen && rehome.coach && /放一响|点发光/.test(rehome.text), JSON.stringify(rehome));
 
     // Every level keeps the warm nian artwork; level filters progress smoothly, and a merge gets a warm transition.
     await evalJS(`(()=>{const G=YG.core,S=YXSS.app;const st=G.createState({seedSpawn:'yxss-spawn-levels',seedOffer:'yxss-offer-levels'});st.board=new Array(25).fill(0);[1,2,3,4,5,6,7].forEach((lv,i)=>st.board[i]=lv);st.ring=[{id:'shuai',charms:[]}];st.index=0;st.next=[];S.run=st;S.screen='game';S.mode='idle';S.meta.tutorialSeen=true;S.meta.tutorialStep=2;S.preview=null;YXSS.render();})()`); await sleep(250);

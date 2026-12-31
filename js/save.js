@@ -7,7 +7,7 @@
   var STORAGE_KEY = 'yixiang_shousui_save';
   var SAVE_VERSION = 1;
 
-  function defaultSettings() { return { lang: 'zh', sound: true, reducedMotion: false }; }
+  function defaultSettings() { return { lang: 'zh', sound: true, reducedMotion: false, animSpeed: 'fast' }; }
   function emptyRun() { return null; }
   function migrate(data) {
     if (!data || typeof data !== 'object') return null;

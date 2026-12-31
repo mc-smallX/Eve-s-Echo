@@ -34,7 +34,6 @@
     // 离场福气：1、4、16、64、256、1024、4096
     fortuneBase: 4,
     // 合成即得 2^(新等级-1)
-    mergeFortuneBase: 2,
     // 第 3 关起，每逢 3 的倍数响，下一批混入一只 2 级
     spawnTwoFromStage: 3,
     spawnTwoEvery: 3,
@@ -42,11 +41,13 @@
     comboShakeAt: 3,
     // 预览/动画时长（秒）
     durations: { blast: 0.12, push: 0.15, merge: 0.2, exit: 0.25, combo: 0.3, stage: 0.8, year: 1.5, rewardGuardMs: 400, rewardGuardTouch: 400, toastMs: 1500 },
+    // 动画速度：mult 是“放大倍数”，1 = 当前最快；越慢把动画、过关提示等拉长。
+    animSpeeds: [{ id: 'slow', name: '慢', mult: 2 }, { id: 'normal', name: '标准', mult: 1.5 }, { id: 'fast', name: '快', mult: 1 }],
     // 图鉴里的年兽等级名称
     levelNames: ['', '幼兽', '小年兽', '年兽', '大年兽', '兽王', '岁魔', '混沌年'],
     // 彩蛋与成就
     eggs: ['yichuanbian', 'fudao', 'yasuiqian', 'wufu', 'shousuideng'],
-    achievements: ['kaimen', 'yijiansandiao', 'mantanghong', 'yanghu', 'suimo', 'qingqingbaibai', 'qingzhuang', 'pao100', 'baipao', 'pao10000', 'pao100000', 'shoudaotianliang', 'bolan'],
+    achievements: ['kaimen', 'yijiansandiao', 'mantanghong', 'hebao', 'yanghu', 'suimo', 'hundun', 'qingqingbaibai', 'qingzhuang', 'pao20', 'pao100', 'baipao', 'pao10000', 'pao100000', 'qianfu', 'shoudaotianliang', 'shoudao30', 'shoudao50', 'bolan'],
     // 累计放炮的递进里程碑（100 → 1000 → 10000 → 100000）。
     shotMilestones: [{ id: 'pao100', at: 100 }, { id: 'baipao', at: 1000 }, { id: 'pao10000', at: 10000 }, { id: 'pao100000', at: 100000 }],
     stage15: 15
