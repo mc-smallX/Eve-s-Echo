@@ -1239,4 +1239,12 @@ body[data-screen="home"] .topbar {
   .home-record .record-item b { font-size: 18px; }
   .home-daily-note { margin-top: 4px; font-size: 10px; }
   .home-foot { margin-top: 4px; font-size: 10px; }
+  /* 手机性能：顶栏毛玻璃会持续重采样；后期 25 只年兽的常驻浮动和整盘滤镜也最吃帧。 */
+  .topbar { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .beast { animation: none; filter: none; }
+  .beast img { filter: none; transition: none; }
+  .beast .beast-bg { box-shadow: none !important; }
+  .ring-item .cracker-icon img { filter: none; }
+  .lamp img { filter: none; }
+  .game-decor img { filter: none; }
 }

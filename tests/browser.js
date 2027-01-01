@@ -123,7 +123,7 @@ function check(name, cond, detail) { checks.push({ name, ok: !!cond, detail: det
     await click('[data-action="closeModal"]'); await sleep(150);
 
     const k2 = await evalJS(`({coach:!!document.querySelector('.tutorial-hint.coach'),text:document.querySelector('.tutorial-hint')?.innerText||'',step:YXSS.app.meta.tutorialStep})`);
-    check('after the ring inspection the coach teaches pushing, merge value and fortune', k2.coach && k2.step === 2 && /推/.test(k2.text) && /福气/.test(k2.text) && /升级后/.test(k2.text) && /推出分数/.test(k2.text), JSON.stringify(k2));
+    check('after the ring inspection the coach teaches pushing, merge value and fortune', k2.coach && k2.step === 2 && /推/.test(k2.text) && /福气/.test(k2.text) && /较低等级/.test(k2.text) && /1\+1/.test(k2.text), JSON.stringify(k2));
     await shot('02d-knowledge.png');
     await click('[data-action="tutorialNext"]'); await sleep(200);
     const k3 = await evalJS(`({text:document.querySelector('.tutorial-hint')?.innerText||'',step:YXSS.app.meta.tutorialStep})`);
@@ -202,10 +202,10 @@ function check(name, cond, detail) { checks.push({ name, ok: !!cond, detail: det
     await setViewport(390, 844); await sleep(300);
     await evalJS(`(()=>{YXSS.app.advance=0; YXSS.app.screen='codex'; YXSS.app.codexTab='crackers'; YXSS.render();})()`); await sleep(300);
     const codex = await evalJS(`({screen:YXSS.app.screen,cards:document.querySelectorAll('.codex-card').length,tabs:document.querySelectorAll('.codex-tab').length,locked:document.querySelectorAll('.codex-card.locked').length})`);
-    check('codex renders 29 cracker cards, 5 tabs and locked silhouettes', codex.screen === 'codex' && codex.cards === 29 && codex.tabs === 5 && codex.locked > 0, JSON.stringify(codex));
+    check('codex renders 30 cracker cards, 5 tabs and locked silhouettes', codex.screen === 'codex' && codex.cards === 30 && codex.tabs === 5 && codex.locked > 0, JSON.stringify(codex));
     await shot('06-codex.png', true);
     await click('[data-codex-tab="charms"]'); await sleep(250);
-    check('codex switches to charms', await evalJS(`document.querySelectorAll('.codex-card').length === 24`));
+    check('codex switches to charms', await evalJS(`document.querySelectorAll('.codex-card').length === 25`));
     await click('[data-codex-tab="achievements"]'); await sleep(250);
     const achTab = await evalJS(`({n:document.querySelectorAll('.ach-item').length,text:document.querySelector('.ach-list')?.innerText||''})`);
     check('achievements tab shows the progressive 100/1000/10000/100000 shot milestones', achTab.n === 19 && /100/.test(achTab.text) && /1000/.test(achTab.text) && /10000/.test(achTab.text) && /100000/.test(achTab.text) && /百炮齐鸣/.test(achTab.text), JSON.stringify({ n: achTab.n }));
@@ -251,9 +251,9 @@ function check(name, cond, detail) { checks.push({ name, ok: !!cond, detail: det
     check('skipping the hands-on coach hides it', await evalJS(`!document.querySelector('.tutorial-hint') && YXSS.app.meta.tutorialStep === 5`));
 
     // End screen and copy/share controls exist after a run result.
-    await evalJS(`(()=>{YXSS.app.backFrom='home'; YXSS.app.run.result={reason:'target',stage:4,shots:28,fortune:61,maxShot:16,turns:28}; YXSS.app.screen='end'; YXSS.app.mode='gameover'; YXSS.render();})()`); await sleep(300);
-    const end = await evalJS(`({screen:YXSS.app.screen,stats:document.querySelectorAll('.end-stat').length,buttons:[...document.querySelectorAll('.end-actions [data-action]')].map(x=>x.dataset.action),share:!!document.querySelector('[data-action="shareRun"]')})`);
-    check('end screen shows stats, three actions and copy/share', end.screen === 'end' && end.stats === 3 && end.buttons.includes('againRun') && end.buttons.includes('openLetter') && end.buttons.includes('goHome') && end.share, JSON.stringify(end));
+    await evalJS(`(()=>{YXSS.app.backFrom='home'; YXSS.app.run.ascension=3; YXSS.app.run.result={reason:'target',stage:4,shots:28,fortune:61,maxShot:16,turns:28}; YXSS.app.screen='end'; YXSS.app.mode='gameover'; YXSS.render();})()`); await sleep(300);
+    const end = await evalJS(`({screen:YXSS.app.screen,stats:document.querySelectorAll('.end-stat').length,kicker:document.querySelector('.end-kicker')?.innerText||'',buttons:[...document.querySelectorAll('.end-actions [data-action]')].map(x=>x.dataset.action),share:!!document.querySelector('[data-action="shareRun"]')})`);
+    check('end screen shows stats, the ascension, three actions and copy/share', end.screen === 'end' && end.stats === 3 && /进阶 3/.test(end.kicker) && end.buttons.includes('againRun') && end.buttons.includes('openLetter') && end.buttons.includes('goHome') && end.share, JSON.stringify(end));
     await shot('08-end.png');
     await click('[data-action="againRun"]'); await sleep(200);
     const againPicker = await evalJS(`({title:document.querySelector('.modal h2')?.innerText||'',buttons:document.querySelectorAll('.asc-btn[data-action="pickStartAscension"]').length,confirm:!!document.querySelector('[data-action="confirmStartRun"]')})`);
@@ -322,7 +322,14 @@ function check(name, cond, detail) { checks.push({ name, ok: !!cond, detail: det
     check('dragging the ring scrolls it without opening a ring detail', ringDragged.left > 0 && !ringDragged.modal, JSON.stringify(ringDragged));
     await shot('10c-long-ring.png');
 
-    // Blocked policy: partial blocked shot is playable; a fully blocked no-op is refused with a reason.
+    // Late-game performance: a 40-cracker ring is kept as DOM and only highlight classes move; phone CSS stops idle bobbing.
+    await evalJS(`(()=>{const G=YG.core,S=YXSS.app;const st=G.createState({seedSpawn:'late-ring',seedOffer:'late-ring-offer'});st.ring=Array.from({length:40},(_,i)=>({id:i%2?'shuai':'bee',charms:[]}));st.index=0;st.stage=18;st.stageBase=0;st.score=0;st.lamps=3;st.board=new Array(25).fill(0);for(let i=0;i<18;i++)st.board[i]=1;st.next=[];S.run=st;S.screen='game';S.mode='idle';S.preview=null;S.meta.tutorialSeen=true;S.meta.tutorialStep=5;S.ringKey=null;YXSS.render();window.__lateRingNode=document.querySelector('.ring-item');})()`); await sleep(200);
+    await evalJS(`(()=>{const S=YXSS.app;S.run.index=3;YXSS.render();})()`); await sleep(150);
+    const lateRing = await evalJS(`(()=>{const S=YXSS.app,r=document.querySelector('.ring-row'),b=document.querySelector('.beast'),t=document.querySelector('.topbar');return {same:document.querySelector('.ring-item')===window.__lateRingNode,items:document.querySelectorAll('.ring-item').length,current:document.querySelector('.ring-item.current')?.dataset.ringIndex,sw:r.scrollWidth,cw:r.clientWidth,beastAnim:getComputedStyle(b).animationName,beastFilter:getComputedStyle(b).filter,imgFilter:getComputedStyle(b.querySelector('img')).filter,bgShadow:getComputedStyle(b.querySelector('.beast-bg')).boxShadow,topbarBackdrop:getComputedStyle(t).backdropFilter||getComputedStyle(t).webkitBackdropFilter};})()`);
+    check('late-game ring advances highlights without rebuilding 40 cracker nodes', lateRing.same && lateRing.items === 40 && lateRing.current === '3' && lateRing.sw > lateRing.cw, JSON.stringify(lateRing));
+    check('phone CSS stops idle beast animation and heavy cell shadows', lateRing.beastAnim === 'none' && lateRing.beastFilter === 'none' && lateRing.imgFilter === 'none' && lateRing.bgShadow === 'none' && lateRing.topbarBackdrop === 'none', JSON.stringify({ anim: lateRing.beastAnim, filter: lateRing.beastFilter, img: lateRing.imgFilter, bg: lateRing.bgShadow, topbar: lateRing.topbarBackdrop }));
+
+    // Any empty cell can be fired, including a shot that has no effect.
     await evalJS(`(()=>{const G=YG.core,S=YXSS.app;const st=G.createState({seedSpawn:'blocked-browser',seedOffer:'blocked-browser-o'});st.board=new Array(25).fill(0);st.board[7]=2;st.board[2]=1;st.board[11]=1;st.next=[];st.ring=[{id:'shuai',charms:[]}];st.index=0;S.run=st;S.screen='game';S.mode='idle';S.preview=null;YXSS.render();})()`); await sleep(200);
     await click('.cell[data-cell="12"]'); await sleep(200);
     const partial = await evalJS(`({preview:!!YXSS.app.preview,blocked:document.querySelectorAll('.preview-mark.block').length,info:document.querySelector('.preview-info')?.innerText||''})`);
@@ -331,19 +338,19 @@ function check(name, cond, detail) { checks.push({ name, ok: !!cond, detail: det
     await evalJS(`(()=>{const S=YXSS.app;const st=S.run;st.board=new Array(25).fill(0);st.board[7]=2;st.board[2]=1;st.next=[];S.mode='idle';S.preview=null;YXSS.render();})()`); await sleep(150);
     const toastBefore = await evalJS(`document.querySelectorAll('.toast').length`);
     await click('.cell[data-cell="12"]'); await sleep(200);
-    const noop = await evalJS(`({preview:!!YXSS.app.preview,toasts:document.querySelectorAll('.toast').length,text:[...document.querySelectorAll('.toast')].map(x=>x.innerText).join('|')})`);
-    check('fully blocked no-op cell explains why it cannot be played', !noop.preview && /推不动/.test(noop.text), JSON.stringify(noop));
+    const noop = await evalJS(`({preview:!!YXSS.app.preview,info:document.querySelector('.preview-info')?.innerText||''})`);
+    check('no-effect empty cell still previews and says it can be fired', noop.preview && /没有效果/.test(noop.info) && /仍然可以放/.test(noop.info), JSON.stringify(noop));
 
-    // All empties blocked -> lose a lamp and open the blocked cell instead of instant loss.
-    await evalJS(`(()=>{const G=YG.core,S=YXSS.app;const st=G.createState({seedSpawn:'stuck-browser',seedOffer:'stuck-browser-o'});st.board=new Array(25).fill(7);st.board[12]=0;st.next=[];st.ring=[{id:'shuai',charms:[]}];st.index=0;st.lamps=3;st.allowBlocked=false;S.run=st;S.screen='game';S.mode='idle';S.preview=null;YXSS.render();YXSS.settleDeadlock();})()`); await sleep(250);
-    const stuck = await evalJS(`({lamps:YXSS.app.run.lamps,allow:YXSS.app.run.allowBlocked,result:!!YXSS.app.run.result,screen:YXSS.app.screen})`);
-    check('all empties blocked loses one lamp and allows blocked cells', stuck.lamps === 2 && stuck.allow === true && !stuck.result && stuck.screen === 'game', JSON.stringify(stuck));
+    // All empties blocked with one empty cell: still playable, no deadlock lamp loss.
+    await evalJS(`(()=>{const G=YG.core,S=YXSS.app;const st=G.createState({seedSpawn:'stuck-browser',seedOffer:'stuck-browser-o'});st.board=new Array(25).fill(7);st.board[12]=0;st.next=[];st.ring=[{id:'shuai',charms:[]}];st.index=0;st.lamps=3;S.run=st;S.screen='game';S.mode='idle';S.preview=null;YXSS.render();YXSS.settleDeadlock();})()`); await sleep(250);
+    const stuck = await evalJS(`({lamps:YXSS.app.run.lamps,result:!!YXSS.app.run.result,screen:YXSS.app.screen})`);
+    check('only a full board is a deadlock; empty cells do not cost a lamp', stuck.lamps === 3 && !stuck.result && stuck.screen === 'game', JSON.stringify(stuck));
     await click('.cell[data-cell="12"]'); await sleep(200);
     const stuckPv = await evalJS(`({preview:!!YXSS.app.preview,info:document.querySelector('.preview-info')?.innerText||''})`);
-    check('the lamp-bought blocked cell can be previewed', stuckPv.preview && /完全挡住/.test(stuckPv.info), JSON.stringify(stuckPv));
+    check('the empty cell can be previewed even when the shot has no effect', stuckPv.preview && /没有效果/.test(stuckPv.info), JSON.stringify(stuckPv));
     await click('[data-action="confirmShot"]'); await sleep(1200);
-    const stuckShot = await evalJS(`({turn:YXSS.app.run.turn,lamps:YXSS.app.run.lamps,allow:YXSS.app.run.allowBlocked,mode:YXSS.app.mode})`);
-    check('the lamp-bought blocked cell can actually be shot; still blocked means the next lamp opens it again', stuckShot.turn === 1 && stuckShot.lamps === 1 && stuckShot.allow === true && stuckShot.mode === 'idle', JSON.stringify(stuckShot));
+    const stuckShot = await evalJS(`({turn:YXSS.app.run.turn,lamps:YXSS.app.run.lamps,result:!!YXSS.app.run.result,mode:YXSS.app.mode})`);
+    check('the no-effect empty cell actually consumes a shot', stuckShot.turn === 1 && stuckShot.lamps === 3 && !stuckShot.result && stuckShot.mode === 'idle', JSON.stringify(stuckShot));
 
     // Full board -> lamp + remove the center beast only.
     await evalJS(`(()=>{const G=YG.core,S=YXSS.app;const st=G.createState({seedSpawn:'full-browser',seedOffer:'full-browser-o'});st.board=new Array(25).fill(7);st.next=[];st.lamps=3;st.allowBlocked=false;S.run=st;S.screen='game';S.mode='idle';S.preview=null;YXSS.render();YXSS.settleDeadlock();})()`); await sleep(250);
@@ -405,7 +412,7 @@ function check(name, cond, detail) { checks.push({ name, ok: !!cond, detail: det
     await shot('11-desktop-home.png');
     await evalJS(`(()=>{YXSS.app.screen='codex'; YXSS.app.codexTab='crackers'; YXSS.render();})()`); await sleep(300);
     const dcodex = await evalJS(`({cols:getComputedStyle(document.querySelector('.codex-grid')).gridTemplateColumns.split(' ').length,cards:document.querySelectorAll('.codex-card').length})`);
-    check('desktop codex expands to a four-column grid', dcodex.cols === 4 && dcodex.cards === 29, JSON.stringify(dcodex));
+    check('desktop codex expands to a four-column grid', dcodex.cols === 4 && dcodex.cards === 30, JSON.stringify(dcodex));
     await shot('12-desktop-codex.png');
     await evalJS(`(()=>{YXSS.app.screen='letter'; YXSS.render();})()`); await sleep(300);
     const dletter = await evalJS(`(()=>{const p=document.querySelector('.letter-photo-frame').getBoundingClientRect(), paper=document.querySelector('.letter-paper').getBoundingClientRect();return {px:p.left,paper:paper.left,docW:document.documentElement.scrollWidth,winW:innerWidth};})()`);

@@ -2,249 +2,259 @@
   "mode": "fixed-loadout 63-shot",
   "bot": "one",
   "games": 60,
-  "baselineRate": 90,
-  "highThreshold": 130,
-  "seconds": "18.2",
+  "baselineRate": 43.3,
+  "highThreshold": 83.3,
+  "seconds": "9.3",
   "results": [
     {
       "kind": "cracker",
       "id": "tiaowa",
       "name": "跳蛙炮",
-      "rate": 100,
-      "pass": 60,
+      "rate": 33.3,
+      "pass": 20,
       "oldRate": 6.1,
       "markedHigh": false,
-      "seconds": "0.4"
+      "seconds": "0.2"
     },
     {
       "kind": "cracker",
       "id": "ertijiao",
       "name": "二踢脚",
-      "rate": 100,
-      "pass": 60,
+      "rate": 55,
+      "pass": 33,
       "oldRate": 5.4,
       "markedHigh": false,
-      "seconds": "0.4"
+      "seconds": "0.2"
     },
     {
       "kind": "cracker",
       "id": "lihua",
       "name": "礼花盒",
-      "rate": 100,
-      "pass": 60,
+      "rate": 85,
+      "pass": 51,
       "oldRate": 5.2,
-      "markedHigh": false,
-      "seconds": "0.4"
+      "markedHigh": true,
+      "seconds": "0.2"
     },
     {
       "kind": "cracker",
       "id": "shenglong",
       "name": "升龙炮",
-      "rate": 95,
-      "pass": 57,
+      "rate": 68.3,
+      "pass": 41,
       "oldRate": 5,
       "markedHigh": false,
-      "seconds": "0.3"
+      "seconds": "0.2"
     },
     {
       "kind": "cracker",
       "id": "jinchan",
       "name": "金蟾炮",
-      "rate": 100,
-      "pass": 60,
+      "rate": 98.3,
+      "pass": 59,
       "oldRate": 4.4,
-      "markedHigh": false,
-      "seconds": "0.4"
+      "markedHigh": true,
+      "seconds": "0.2"
     },
     {
       "kind": "cracker",
       "id": "lianliankan",
       "name": "连连看",
-      "rate": 86.7,
-      "pass": 52,
+      "rate": 78.3,
+      "pass": 47,
       "oldRate": 3.6,
       "markedHigh": false,
-      "seconds": "0.5"
+      "seconds": "0.2"
     },
     {
       "kind": "cracker",
       "id": "zouma",
       "name": "走马灯",
-      "rate": 90,
-      "pass": 54,
+      "rate": 48.3,
+      "pass": 29,
       "oldRate": 5,
       "markedHigh": false,
-      "seconds": "0.3"
+      "seconds": "0.2"
     },
     {
       "kind": "cracker",
       "id": "laoshu",
       "name": "地老鼠",
-      "rate": 100,
-      "pass": 60,
+      "rate": 80,
+      "pass": 48,
       "oldRate": 4.5,
       "markedHigh": false,
-      "seconds": "0.4"
+      "seconds": "0.2"
     },
     {
       "kind": "cracker",
       "id": "juyi",
       "name": "聚义炮",
-      "rate": 88.3,
-      "pass": 53,
+      "rate": 95,
+      "pass": 57,
       "oldRate": 3.1,
-      "markedHigh": false,
-      "seconds": "0.4"
+      "markedHigh": true,
+      "seconds": "0.2"
     },
     {
       "kind": "cracker",
       "id": "duiduipeng",
       "name": "对对碰",
-      "rate": 96.7,
-      "pass": 58,
+      "rate": 46.7,
+      "pass": 28,
       "oldRate": 3.1,
       "markedHigh": false,
-      "seconds": "0.5"
+      "seconds": "0.2"
+    },
+    {
+      "kind": "cracker",
+      "id": "shuaihe",
+      "name": "摔炮盒",
+      "rate": 16.7,
+      "pass": 10,
+      "oldRate": 3.2,
+      "markedHigh": false,
+      "seconds": "0.1"
     },
     {
       "kind": "cracker",
       "id": "dongfeng",
       "name": "东风",
-      "rate": 100,
-      "pass": 60,
+      "rate": 20,
+      "pass": 12,
       "oldRate": 2.9,
       "markedHigh": false,
-      "seconds": "0.5"
+      "seconds": "0.2"
     },
     {
       "kind": "cracker",
       "id": "longjuanfeng",
       "name": "龙卷风",
-      "rate": 100,
-      "pass": 60,
+      "rate": 5,
+      "pass": 3,
       "oldRate": 2.9,
       "markedHigh": false,
-      "seconds": "0.4"
+      "seconds": "0.2"
     },
     {
       "kind": "cracker",
       "id": "lianhuan",
       "name": "连环炮",
-      "rate": 98.3,
-      "pass": 59,
+      "rate": 78.3,
+      "pass": 47,
       "oldRate": 2.4,
       "markedHigh": false,
-      "seconds": "0.3"
+      "seconds": "0.2"
     },
     {
       "kind": "cracker",
       "id": "qiankun",
       "name": "乾坤挪",
-      "rate": 100,
-      "pass": 60,
+      "rate": 73.3,
+      "pass": 44,
       "oldRate": 2.1,
       "markedHigh": false,
-      "seconds": "0.3"
+      "seconds": "0.1"
     },
     {
       "kind": "cracker",
       "id": "qianjinzhui",
       "name": "千斤坠",
-      "rate": 81.7,
-      "pass": 49,
+      "rate": 70,
+      "pass": 42,
       "oldRate": 1.9,
       "markedHigh": false,
-      "seconds": "0.3"
+      "seconds": "0.1"
     },
     {
       "kind": "cracker",
       "id": "zhentian",
       "name": "震天雷",
-      "rate": 100,
-      "pass": 60,
+      "rate": 28.3,
+      "pass": 17,
       "oldRate": 1.6,
       "markedHigh": false,
-      "seconds": "0.4"
+      "seconds": "0.2"
     },
     {
       "kind": "cracker",
       "id": "xuanfeng",
       "name": "旋风腿",
-      "rate": 90,
-      "pass": 54,
+      "rate": 6.7,
+      "pass": 4,
       "oldRate": 1.5,
       "markedHigh": false,
-      "seconds": "0.3"
+      "seconds": "0.2"
     },
     {
       "kind": "cracker",
       "id": "chongtian",
       "name": "冲天雷",
-      "rate": 100,
-      "pass": 60,
+      "rate": 48.3,
+      "pass": 29,
       "oldRate": 1.4,
       "markedHigh": false,
-      "seconds": "0.5"
+      "seconds": "0.2"
     },
     {
       "kind": "cracker",
       "id": "manxing",
       "name": "满天星",
-      "rate": 88.3,
-      "pass": 53,
+      "rate": 33.3,
+      "pass": 20,
       "oldRate": 1.2,
       "markedHigh": false,
-      "seconds": "0.2"
+      "seconds": "0.1"
     },
     {
       "kind": "cracker",
       "id": "shuai",
       "name": "摔炮",
-      "rate": 73.3,
-      "pass": 44,
+      "rate": 46.7,
+      "pass": 28,
       "oldRate": 0.2,
       "markedHigh": false,
-      "seconds": "0.2"
+      "seconds": "0.1"
     },
     {
       "kind": "cracker",
       "id": "bee",
       "name": "小蜜蜂",
-      "rate": 95,
-      "pass": 57,
+      "rate": 58.3,
+      "pass": 35,
       "oldRate": 0.3,
       "markedHigh": false,
-      "seconds": "0.3"
+      "seconds": "0.2"
     },
     {
       "kind": "cracker",
       "id": "dadihong",
       "name": "大地红",
-      "rate": 100,
-      "pass": 60,
+      "rate": 25,
+      "pass": 15,
       "oldRate": 0.5,
       "markedHigh": false,
-      "seconds": "0.3"
+      "seconds": "0.2"
     },
     {
       "kind": "cracker",
       "id": "chuantianhou",
       "name": "窜天猴",
-      "rate": 96.7,
-      "pass": 58,
+      "rate": 31.7,
+      "pass": 19,
       "oldRate": 0.6,
       "markedHigh": false,
-      "seconds": "0.3"
+      "seconds": "0.1"
     },
     {
       "kind": "cracker",
       "id": "xiannv",
       "name": "仙女棒",
-      "rate": 73.3,
-      "pass": 44,
+      "rate": 46.7,
+      "pass": 28,
       "oldRate": 0.4,
       "markedHigh": false,
-      "seconds": "0.3"
+      "seconds": "0.1"
     },
     {
       "kind": "cracker",
@@ -254,197 +264,207 @@
       "pass": 39,
       "oldRate": 0.1,
       "markedHigh": false,
-      "seconds": "0.4"
+      "seconds": "0.1"
     },
     {
       "kind": "cracker",
       "id": "sifang",
       "name": "四方箭",
-      "rate": 93.3,
-      "pass": 56,
+      "rate": 48.3,
+      "pass": 29,
       "oldRate": 0.2,
       "markedHigh": false,
-      "seconds": "0.3"
+      "seconds": "0.1"
     },
     {
       "kind": "cracker",
       "id": "hezhang",
       "name": "合掌炮",
-      "rate": 95,
-      "pass": 57,
+      "rate": 45,
+      "pass": 27,
       "oldRate": 0.3,
       "markedHigh": false,
-      "seconds": "0.4"
+      "seconds": "0.2"
     },
     {
       "kind": "cracker",
       "id": "yingzi",
       "name": "影子炮",
-      "rate": 73.3,
-      "pass": 44,
+      "rate": 46.7,
+      "pass": 28,
       "oldRate": 0.5,
       "markedHigh": false,
-      "seconds": "0.2"
+      "seconds": "0.1"
     },
     {
       "kind": "cracker",
       "id": "fenshen",
       "name": "分身炮",
-      "rate": 28.3,
-      "pass": 17,
+      "rate": 13.3,
+      "pass": 8,
       "oldRate": -2,
       "markedHigh": false,
-      "seconds": "0.2"
+      "seconds": "0.1"
     },
     {
       "kind": "charm",
       "id": "shaodai",
       "name": "捎带",
-      "rate": 100,
-      "pass": 60,
+      "rate": 5,
+      "pass": 3,
       "oldRate": 5.3,
       "markedHigh": false,
-      "seconds": "0.5"
+      "seconds": "0.2"
     },
     {
       "kind": "charm",
       "id": "yingtui",
       "name": "硬推",
-      "rate": 100,
-      "pass": 60,
+      "rate": 73.3,
+      "pass": 44,
       "oldRate": 4.3,
       "markedHigh": false,
-      "seconds": "0.3"
+      "seconds": "0.1"
     },
     {
       "kind": "charm",
       "id": "tuanyuan",
       "name": "团圆",
-      "rate": 96.7,
-      "pass": 58,
+      "rate": 100,
+      "pass": 60,
       "oldRate": 4.4,
-      "markedHigh": false,
-      "seconds": "0.3"
+      "markedHigh": true,
+      "seconds": "0.2"
     },
     {
       "kind": "charm",
       "id": "lianxiang",
       "name": "连响",
-      "rate": 90,
-      "pass": 54,
+      "rate": 43.3,
+      "pass": 26,
       "oldRate": 4,
       "markedHigh": false,
-      "seconds": "0.3"
+      "seconds": "0.1"
     },
     {
       "kind": "charm",
       "id": "yuanquan",
       "name": "远圈",
-      "rate": 100,
-      "pass": 60,
+      "rate": 80,
+      "pass": 48,
       "oldRate": 4,
       "markedHigh": false,
-      "seconds": "0.5"
+      "seconds": "0.2"
     },
     {
       "kind": "charm",
       "id": "kaihua",
       "name": "开花",
-      "rate": 100,
-      "pass": 60,
+      "rate": 70,
+      "pass": 42,
       "oldRate": 2.9,
       "markedHigh": false,
-      "seconds": "0.5"
+      "seconds": "0.2"
     },
     {
       "kind": "charm",
       "id": "renqi",
       "name": "人气",
-      "rate": 91.7,
-      "pass": 55,
+      "rate": 85,
+      "pass": 51,
       "oldRate": 2.6,
-      "markedHigh": false,
-      "seconds": "0.2"
+      "markedHigh": true,
+      "seconds": "0.1"
     },
     {
       "kind": "charm",
       "id": "xixi",
       "name": "喜上加喜",
-      "rate": 90,
-      "pass": 54,
+      "rate": 60,
+      "pass": 36,
       "oldRate": 2.6,
       "markedHigh": false,
-      "seconds": "0.3"
+      "seconds": "0.1"
     },
     {
       "kind": "charm",
       "id": "xuanfeng",
       "name": "旋风",
-      "rate": 100,
-      "pass": 60,
+      "rate": 81.7,
+      "pass": 49,
       "oldRate": 2.4,
       "markedHigh": false,
-      "seconds": "0.3"
+      "seconds": "0.2"
     },
     {
       "kind": "charm",
       "id": "shengcai",
       "name": "生财",
-      "rate": 85,
-      "pass": 51,
+      "rate": 63.3,
+      "pass": 38,
       "oldRate": 2.1,
       "markedHigh": false,
-      "seconds": "0.3"
+      "seconds": "0.1"
     },
     {
       "kind": "charm",
       "id": "qubian",
       "name": "驱边",
-      "rate": 100,
-      "pass": 60,
+      "rate": 21.7,
+      "pass": 13,
       "oldRate": 2.3,
       "markedHigh": false,
-      "seconds": "0.5"
+      "seconds": "0.3"
+    },
+    {
+      "kind": "charm",
+      "id": "pusu",
+      "name": "朴素",
+      "rate": 43.3,
+      "pass": 26,
+      "oldRate": 2.8,
+      "markedHigh": false,
+      "seconds": "0.1"
     },
     {
       "kind": "charm",
       "id": "fuzi",
       "name": "福字",
-      "rate": 90,
-      "pass": 54,
+      "rate": 66.7,
+      "pass": 40,
       "oldRate": 1.8,
       "markedHigh": false,
-      "seconds": "0.3"
+      "seconds": "0.1"
     },
     {
       "kind": "charm",
       "id": "cuishu",
       "name": "催熟",
-      "rate": 63.3,
-      "pass": 38,
+      "rate": 36.7,
+      "pass": 22,
       "oldRate": 1.8,
       "markedHigh": false,
-      "seconds": "0.2"
+      "seconds": "0.1"
     },
     {
       "kind": "charm",
       "id": "zhaocai",
       "name": "招财",
-      "rate": 91.7,
-      "pass": 55,
+      "rate": 80,
+      "pass": 48,
       "oldRate": 1.4,
       "markedHigh": false,
-      "seconds": "0.2"
+      "seconds": "0.1"
     },
     {
       "kind": "charm",
       "id": "zhenzhai",
       "name": "镇宅",
-      "rate": 85,
-      "pass": 51,
+      "rate": 60,
+      "pass": 36,
       "oldRate": 1.3,
       "markedHigh": false,
-      "seconds": "0.3"
+      "seconds": "0.1"
     },
     {
       "kind": "charm",
@@ -453,75 +473,75 @@
       "rate": 100,
       "pass": 60,
       "oldRate": 1.2,
-      "markedHigh": false,
-      "seconds": "0.4"
+      "markedHigh": true,
+      "seconds": "0.2"
     },
     {
       "kind": "charm",
       "id": "yasui",
       "name": "压岁",
-      "rate": 93.3,
-      "pass": 56,
+      "rate": 55,
+      "pass": 33,
       "oldRate": 1.1,
       "markedHigh": false,
-      "seconds": "0.3"
+      "seconds": "0.1"
     },
     {
       "kind": "charm",
       "id": "yuanxiang",
       "name": "远响",
-      "rate": 93.3,
-      "pass": 56,
+      "rate": 46.7,
+      "pass": 28,
       "oldRate": 1,
       "markedHigh": false,
-      "seconds": "0.3"
+      "seconds": "0.1"
     },
     {
       "kind": "charm",
       "id": "tanchi",
       "name": "贪吃",
-      "rate": 93.3,
-      "pass": 56,
+      "rate": 66.7,
+      "pass": 40,
       "oldRate": 1,
       "markedHigh": false,
-      "seconds": "0.3"
+      "seconds": "0.2"
     },
     {
       "kind": "charm",
       "id": "shenghua",
       "name": "升华",
-      "rate": 16.7,
-      "pass": 10,
+      "rate": 25,
+      "pass": 15,
       "oldRate": 0.8,
       "markedHigh": false,
-      "seconds": "0.2"
+      "seconds": "0.1"
     },
     {
       "kind": "charm",
       "id": "yazhou",
       "name": "压轴",
-      "rate": 91.7,
-      "pass": 55,
+      "rate": 61.7,
+      "pass": 37,
+      "oldRate": 0.7,
+      "markedHigh": false,
+      "seconds": "0.1"
+    },
+    {
+      "kind": "charm",
+      "id": "menkan",
+      "name": "门槛",
+      "rate": 50,
+      "pass": 30,
       "oldRate": 0.7,
       "markedHigh": false,
       "seconds": "0.2"
     },
     {
       "kind": "charm",
-      "id": "menkan",
-      "name": "门槛",
-      "rate": 90,
-      "pass": 54,
-      "oldRate": 0.7,
-      "markedHigh": false,
-      "seconds": "0.4"
-    },
-    {
-      "kind": "charm",
       "id": "kaimenhong",
       "name": "开门红",
-      "rate": 91.7,
-      "pass": 55,
+      "rate": 61.7,
+      "pass": 37,
       "oldRate": 0.6,
       "markedHigh": false,
       "seconds": "0.2"
@@ -530,11 +550,11 @@
       "kind": "charm",
       "id": "jingxiang",
       "name": "镜像",
-      "rate": 93.3,
-      "pass": 56,
+      "rate": 61.7,
+      "pass": 37,
       "oldRate": 0.4,
       "markedHigh": false,
-      "seconds": "0.3"
+      "seconds": "0.2"
     }
   ]
 }

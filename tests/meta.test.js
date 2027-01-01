@@ -68,15 +68,31 @@ test('cumulative shot achievements are progressive 100/1000/10000/100000', () =>
   eq(C.achievements.length, 19);
 });
 
-test('offer events unlock cards; all 29 unlocks 博览群炮 achievement', () => {
+test('offer events unlock cards; all 30 unlocks 博览群炮 achievement', () => {
   const m = CDX.createMeta();
   const s = S('shuai', [], []);
   const offer = { stage: 3, bonus: false, choices: CR.order.map(id => ({ kind: 'cracker', id: id })).concat(CH.order.map(id => ({ kind: 'charm', id: id }))) };
   const ev = [{ type: 'offer', offer: offer }];
   const out = CDX.onEvents(m, s, ev);
-  eq(Object.keys(m.seenCrackers).length, 29); eq(Object.keys(m.seenCharms).length, 24);
+  eq(Object.keys(m.seenCrackers).length, 30); eq(Object.keys(m.seenCharms).length, 25);
   ok(m.achievements.bolan); ok(out.achievements.indexOf('bolan') >= 0);
   ok(out.notifications.length > 0);
+});
+
+test('fixed-seed / specific openings mark every beast already on the board as seen', () => {
+  const m = CDX.createMeta(); const s = S('shuai', []);
+  s.board[5] = 4;
+  CDX.onNewRun(m, s);
+  ok(m.seenLevels[1]); ok(m.seenLevels[4]);
+});
+
+test('adopting a specific opening also fills beast codex and best records', () => {
+  const m = CDX.createMeta(); const s = S('shuai', []);
+  s.stage = 5; s.score = 61; s.stats.maxShot = 44; s.board[3] = 3;
+  s.ring = [{ id: 'lihua', charms: ['xixi'] }, { id: 'bee', charms: [] }];
+  CDX.adoptRun(m, s);
+  ok(m.seenLevels[3]); ok(m.seenCrackers.lihua); ok(m.seenCharms.xixi);
+  eq(m.bestStage, 5); eq(m.bestScore, 61); eq(m.bestShot, 44); eq(m.bestRing[0].id, 'lihua'); eq(m.totalShots, 0);
 });
 
 test('meta records the best single-shot score across runs', () => {

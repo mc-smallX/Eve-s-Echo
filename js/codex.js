@@ -8,10 +8,10 @@
   var C = root.YG.config, CR = root.YG.crackers, CH = root.YG.charms;
 
   var ACH = {
-    kaimen: { id: 'kaimen', name: '开门大吉', hint: '第一次赶走年兽。' },
-    yijiansandiao: { id: 'yijiansandiao', name: '一箭三雕', hint: '一响赶走 3 只。' },
-    mantanghong: { id: 'mantanghong', name: '满堂红', hint: '一响赶走 6 只。' },
-    hebao: { id: 'hebao', name: '核爆', hint: '一响赶走 12 只。' },
+    kaimen: { id: 'kaimen', name: '开门大吉', hint: '第一次让年兽离场。' },
+    yijiansandiao: { id: 'yijiansandiao', name: '一箭三雕', hint: '一响让 3 只年兽离场。' },
+    mantanghong: { id: 'mantanghong', name: '满堂红', hint: '一响让 6 只年兽离场。' },
+    hebao: { id: 'hebao', name: '核爆', hint: '一响让 12 只年兽离场。' },
     yanghu: { id: 'yanghu', name: '养虎为患', hint: '合成出 4 级年兽。' },
     suimo: { id: 'suimo', name: '岁魔现世', hint: '合成出 6 级年兽。' },
     hundun: { id: 'hundun', name: '混沌年', hint: '合成出 7 级年兽。' },
@@ -30,7 +30,7 @@
   };
   var EGGS = {
     yichuanbian: { id: 'yichuanbian', name: '一串鞭', hint: '连点标题 8 次。', msg: '一串鞭从屏幕上垂了下来。' },
-    fudao: { id: 'fudao', name: '福到', hint: '在中心格放炮并一次赶走 4 只。', msg: '福到了。' },
+    fudao: { id: 'fudao', name: '福到', hint: '在中心格放炮并一次让 4 只年兽离场。', msg: '福到了。' },
     yasuiqian: { id: 'yasuiqian', name: '压岁钱', hint: '福气恰好 88。', msg: '压岁钱落进了袖口。' },
     wufu: { id: 'wufu', name: '五福临门', hint: '炮串里 5 个炮各不相同且过第 15 关。', msg: '五福临门，隐藏祝福已揭开。' },
     shousuideng: { id: 'shousuideng', name: '守岁灯', hint: '今日守岁连续 3 天。', msg: '那盏守岁灯，连续亮了三天。' }
@@ -114,13 +114,32 @@
     return out;
   }
 
+  function markRunState(meta, state, out) {
+    // 固定种子、指定进阶或接过来的存档，棋盘上已有的等级也算“见过”。
+    (state.board || []).forEach(function (lv) { if (lv) markLevel(meta, lv, out); });
+    (state.ring || []).forEach(function (r) {
+      markCracker(meta, r.id, out);
+      (r.charms || []).forEach(function (id) { markCharm(meta, id, out); });
+    });
+    if (state.offer) markOffer(meta, state.offer, out);
+  }
   function onNewRun(meta, state) {
     var out = blankOut();
     markLevel(meta, 1, out);
-    // 开局就在炮串里的炮视为已见，避免图鉴对初次打开不友好。
-    (state.ring || []).forEach(function (r) { markCracker(meta, r.id, out); });
-    if (state.offer) markOffer(meta, state.offer, out);
+    markRunState(meta, state, out);
     if (state.stage > (meta.bestStage || 0)) meta.bestStage = state.stage;
+    return finalize(meta, out);
+  }
+  function adoptRun(meta, state) {
+    var out = blankOut();
+    markRunState(meta, state, out);
+    var prevStage = meta.bestStage || 0, prevScore = meta.bestScore || 0;
+    var isBest = state.score > prevScore || state.stage > prevStage;
+    if (state.stage > prevStage) meta.bestStage = state.stage;
+    if (state.score > prevScore) meta.bestScore = state.score;
+    var maxShot = (state.stats && state.stats.maxShot) || 0;
+    if (maxShot > (meta.bestShot || 0)) meta.bestShot = maxShot;
+    if (isBest) meta.bestRing = (state.ring || []).map(function (r) { return { id: r.id, charms: (r.charms || []).slice() }; });
     return finalize(meta, out);
   }
 
@@ -183,6 +202,7 @@
     if (C.shotMilestones) C.shotMilestones.forEach(function (m) {
       if ((meta.totalShots || 0) >= m.at) unlockAchievement(meta, m.id, out);
     });
+    markRunState(meta, state, out);
     return finalize(meta, out);
   }
 
@@ -227,7 +247,7 @@
   root.YG = root.YG || {};
   root.YG.codex = {
     ACH: ACH, EGGS: EGGS, createMeta: createMeta, migrateMeta: migrateMeta,
-    onNewRun: onNewRun, onEvents: onEvents, onCharmInstall: onCharmInstall,
+    onNewRun: onNewRun, onEvents: onEvents, adoptRun: adoptRun, onCharmInstall: onCharmInstall,
     noteDaily: noteDaily, clickTitle: clickTitle, unlockEgg: function (meta, id) { var o = blankOut(); unlockEgg(meta, id, o); return finalize(meta, o); },
     markOffer: function (meta, offer) { var o = blankOut(); markOffer(meta, offer, o); return finalize(meta, o); },
     progress: progress, allSeenCrackers: allSeenCrackers,

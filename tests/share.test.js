@@ -66,7 +66,7 @@ test('save code round-trips board, ring, seed and summary', () => {
   eq(d.run.turn, 3); eq(d.run.score, 8); eq(d.run.seedSpawn, 'save-s');
   eq(d.run.board, st.board); eq(d.run.ring, st.ring);
   eq(d.summary.bestStage, 5); eq(d.summary.bestScore, 61); eq(d.summary.bestShot, 44);
-  eq(d.summary.progress.crackers, '0/29');
+  eq(d.summary.progress.crackers, '0/30');
 });
 
 test('save codes preserve an offer and a result', () => {

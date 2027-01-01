@@ -11,9 +11,11 @@
     yearsEvery: 5,
     startLamps: 3,
     maxLamps: 3,
-    // 每关目标：4×关数；没有上限。进阶 1 起再 +50%。
+    // 每关目标：4、8、12、16、20，然后每 5 关每关增量翻倍（28、36…76…）；没有上限。进阶 1 起再 +50%。
     goalBase: 0,
     goalPerStage: 4,
+    goalBlock: 5,
+    goalBlockMult: 2,
     ascensionMax: 5,
     ascensionGoalMult: 1.5,
     ascensionShotsPerStage: 6,

@@ -7,7 +7,7 @@
   var S = {
     screen: 'home', run: null, meta: CDX.createMeta(), settings: SV.defaultSettings(),
     mode: 'idle', preview: null, pendingChoice: null, animBase: null, animCtl: null,
-    phaseSkip: null, pendingOut: null, queuedCell: null, rewardGuardUntil: 0, ringDrag: null, ringDragUntil: 0, startChoice: null,
+    phaseSkip: null, pendingOut: null, queuedCell: null, rewardGuardUntil: 0, ringDrag: null, ringDragUntil: 0, startChoice: null, ringKey: null,
     codexTab: 'crackers', saveTab: 'seed', backFrom: 'home', letterFrom: 'home', codexFrom: 'home',
     recipient: '', loadError: null, animFinishing: false, fastForward: false,
     inputLockUntil: 0, suppressRingUntil: 0, confirmCallback: null, userGestured: false, tutorialAskOpen: false, rewardPick: null, guestSave: null, levelUpCells: null,
@@ -37,7 +37,7 @@
     lianhuan: 'fc-lianhuan.svg', jinchan: 'fc-jinchan.svg', zouma: 'fc-zouma.svg', chongtian: 'fc-chongtian.svg',
     manxing: 'fc-manxing.svg', yingzi: 'fc-yingzi.svg',
     tiaowa: 'fc-rocket.svg', shenglong: 'fc-chongtian.svg', lianliankan: 'fc-string.svg',
-    juyi: 'fc-lianhuan.svg', duiduipeng: 'fc-double.svg', dongfeng: 'fc-sparkler.svg', longjuanfeng: 'fc-xuanfeng.svg',
+    juyi: 'fc-lianhuan.svg', duiduipeng: 'fc-double.svg', shuaihe: 'fc-shuai.svg', dongfeng: 'fc-sparkler.svg', longjuanfeng: 'fc-xuanfeng.svg',
     qiankun: 'fc-sifang.svg', qianjinzhui: 'fc-zhentian.svg', hezhang: 'fc-double.svg', fenshen: 'fc-yingzi.svg'
   };
   function crackerIcon(id) {
@@ -65,8 +65,8 @@
   }
   var ASCENSION_NAMES = ['普通', '进阶 1', '进阶 2', '进阶 3', '进阶 4', '进阶 5'];
   var ASCENSION_DESC = [
-    '分数 4n，每关 7 响、3 盏灯；炮串无上限。',
-    '目标分数 +50%（6n），每关 7 响、3 盏灯。',
+    '分数 4、8、12、16、20，每 5 关每关增量翻倍；每关 7 响、3 盏灯；炮串无上限。',
+    '目标分数 +50%（6、12、18、24、30…），每关 7 响、3 盏灯。',
     '高进阶含低进阶；每关改成 6 响。',
     '高进阶含低进阶；每次四选一随机封禁 1 张。',
     '高进阶含低进阶；灯只有 1 盏。',
@@ -303,11 +303,12 @@
     openModal('<h2>怎么守岁</h2>' +
       '<p>点一个空格放炮，推开、撞开或合成年兽。再点同一个空格，或点底部“确认放炮”，才会真正放出去。</p>' +
       '<h3>五格棋盘</h3><p>普通每关 7 响，进阶 2 起每关改成 6 响。每过一关从四张牌里选一样：炮、附魔，也可能出现随机的拆炮或拆附魔；也可以直接跳过。炮串不设上限、新炮总是追加；拆到最少两门。</p>' +
-      '<h3>过关与灯</h3><p>每一关结束时，本关新增福气要达到 <b>4×关数</b>（进阶 1 起再 +50%），没有上限。没达到熄一盏灯。普通模式 3 盏灯，进阶 4 起只有 1 盏。灯全灭，就结束这一夜。</p>' +
-      '<h3>合成与福气</h3><p>同级年兽相撞会合到下一级；<b>合成加的福气等于升级后那只年兽的推出分数</b>（如 1+1 合 2 级 +4，2+2 合 3 级 +16）。本局合成过 <b>2+n 级</b>年兽后，新来的年兽会在 <b>1–n 级</b>里随机（种子决定）；最高七级“混沌年”。离场福气按等级依次是 1、4、16、64、256、1024、4096。</p>' +
+      '<h3>过关与灯</h3><p>每一关结束时，本关新增福气要达到 4、8、12、16、20，之后每 5 关每关增量翻倍（28、36、44、52、60…）；进阶 1 起再 +50%。没有上限。没达到熄一盏灯。普通模式 3 盏灯，进阶 4 起只有 1 盏。灯全灭，就结束这一夜。</p>' +
+      '<h3>合成与福气</h3><p>同级年兽相撞会合到下一级；<b>合成加的福气按参与合成的较低等级算</b>（1+1 合 2 级 +1；带升华 1+1 合 3 级也只 +1；2+2 合 3 级 +4）。本局合成过 <b>2+n 级</b>年兽后，新来的年兽会在 <b>1–n 级</b>里随机（种子决定）；最高七级“混沌年”。离场福气按等级依次是 1、4、16、64、256、1024、4096。</p>' +
+      '<h3>术语</h3><p><b>离场</b>是年兽从棋盘上消失的统称，包含从边界赶出、被直接清走、被换走等。<b>赶出</b>特指从棋盘边界被推出而离场。描述里的“离场”都按这个统称理解。</p>' +
       '<h3>进阶</h3><p>开局可选普通或进阶 1–5，高进阶包含低进阶：进阶 1 目标分数 +50%；进阶 2 每关 6 响；进阶 3 每次四选一随机封禁 1 张；进阶 4 只有 1 盏灯；进阶 5 初始最后一门摔炮变成空炮，且空炮不能删除。</p>' +
       '<h3>附魔</h3><p>每门炮最多两个附魔，同名不叠。顶部与炮串旁的彩色小珠就是已装附魔。<b>点按</b>炮串上的炮查看效果；奖励卡也先点开看效果，再按确认按钮。选目标时，再点一次已选中的目标也会确认。</p>' +
-      '<h3>空格被挡</h3><p>如果这一响只是部分方向被挡，仍然可以放，预览会标出 ×；如果整响会被完全挡住、什么都不会发生，那个空格点下去会提示原因并禁止放炮。所有空格都被挡住时，会熄一盏灯，然后放行这些被挡的格子；棋盘全是年兽时，会熄一盏灯并拿走正中间的怪。</p>' +
+      '<h3>空格与放炮</h3><p>只要格子是空的就能放炮；即使这一响没有任何效果也可以放。被挡住只影响移动和合成，不影响能不能放，预览会标出 ×。棋盘全是年兽、没有空格时，会熄一盏灯并拿走正中间的怪。</p>' +
       '<div class="modal-actions">' + replay + '<button type="button" class="btn primary" data-action="closeModal">知道了</button></div>');
   }
   function tutorialAskHTML() {
@@ -403,11 +404,11 @@
       actions = '<button type="button" class="coach-skip" data-action="skipTutorial">跳过</button>';
     } else if (tut === 2) {
       title = '上手 · 怎么推与攒福气';
-      text = '炮按自己的形状推或拉年兽；同级相撞会合到下一级，不同级会挡住。合成加的福气等于升级后那只年兽的推出分数；把年兽推出村子、合成更大或升阶，也都能攒福气。';
+      text = '炮按自己的形状推或拉年兽；同级相撞会合到下一级，不同级会挡住。合成加的福气按参与合成的较低等级算（1+1 合 2 级得 1，带升华合 3 级也只得 1）；把年兽从边界赶出、合成更大或升阶，也都能攒福气。';
       actions = '<button type="button" class="coach-skip" data-action="skipTutorial">跳过</button><button type="button" class="coach-skip coach-next" data-action="tutorialNext">下一步</button>';
     } else if (tut === 3) {
       title = '上手 · 过关与三盏灯';
-      text = '普通每关 7 响，进阶 2 起每关 6 响；本关新增福气要达到 4×关数。没达到熄一盏灯，灯全灭才结束。看顶部“本关福气”和目标，随时知道离过关还差多少。';
+      text = '普通每关 7 响，进阶 2 起每关 6 响；本关新增福气要达到 4、8、12、16、20，之后每 5 关每关增量翻倍。没达到熄一盏灯，灯全灭才结束。看顶部“本关福气”和目标，随时知道离过关还差多少。';
       actions = '<button type="button" class="coach-skip" data-action="skipTutorial">跳过</button><button type="button" class="coach-skip coach-next" data-action="tutorialNext">知道了</button>';
     } else {
       title = '上手 · 附魔';
@@ -595,10 +596,11 @@
     S.phaseSkip = null; S.pendingOut = null; S.queuedCell = null; S.animFinishing = false; S.fastForward = false;
     S.rewardGuardUntil = run.offer ? Date.now() + C.durations.rewardGuardMs : 0;
     S.guestSave = null; S.saveTab = 'seed';
-    markRunSeen(run);
+    var adopted = CDX.adoptRun(S.meta, run);
     var dead = settleDeadlock();
     closeModal();
     saveApp(); render();
+    handleOut(adopted);
     announceDeadlock(dead);
     toast(run.result ? '接过来看他的收灯页。' : '接过来继续守。', 1400);
   }
@@ -665,7 +667,7 @@
       '<h1 data-action="titleClick" aria-label="一响守岁 Eve\'s Echo，点击标题"><span class="title-pre">一响</span><span class="title-main">守岁</span><small>一响 · 两响 · 守到天亮</small></h1>' +
       '<div class="home-en">Eve\'s Echo</div>' +
       '<p class="home-gift">给 <b>' + esc(S.recipient || '你') + '</b> 的新春礼物</p>' +
-      '<p class="home-pitch">点空格放鞭炮推开年兽，<br>同级相撞会变大，推出村子得福气。</p>' +
+      '<p class="home-pitch">点空格放鞭炮推开年兽，<br>同级相撞会变大，把年兽赶出边界或让它离场得福气。</p>' +
       '</div>' +
       '<div class="home-actions">' + actions + '</div>' +
       '<div class="home-cover-card">' +
@@ -731,6 +733,22 @@
     }
     if (pv) rows += '<svg class="preview-svg" id="previewSvg" aria-hidden="true"></svg>';
     return rows;
+  }
+  function ringKeyOf(st) {
+    return (st.ring || []).map(function (r) {
+      return r.id + ((r.charms && r.charms.length) ? ':' + r.charms.join(',') : '');
+    }).join('|');
+  }
+  function syncRingClasses(frame, st) {
+    var items = frame.querySelectorAll('.ring-item'); if (!items.length) return;
+    var cur = st.index || 0, next = (cur + 1) % items.length;
+    var tut = S.meta.tutorialSeen && (S.meta.tutorialStep || 0) === 1 && S.screen === 'game' && !S.run.offer && (S.mode === 'idle' || S.mode === 'preview');
+    for (var i = 0; i < items.length; i++) {
+      var c = items[i].classList;
+      c.toggle('current', i === cur);
+      c.toggle('next', i === next);
+      c.toggle('tutorial-ring', !!tut && i === cur);
+    }
   }
   function renderRing(st) {
     return st.ring.map(function (r, i) {
@@ -813,8 +831,7 @@
       else info += ' · 已达标';
       var blockedCount = pv.events.filter(function (e) { return e.type === 'blocked'; }).length;
       var anyEffect = G.shotHasEffect(pv.events);
-      if (blockedCount) info += '<br><span class="warn">' + (anyEffect ? '有 ' + blockedCount + ' 只年兽被挡住；其余仍会结算。' : '这一响会被完全挡住，什么都不会发生。') + '</span>';
-      if (S.run.allowBlocked) info += '<br><span class="warn">这一响是熄灯放行的被挡格。</span>';
+      if (blockedCount) info += '<br><span class="warn">' + (anyEffect ? '有 ' + blockedCount + ' 只年兽被挡住；其余仍会结算。' : '这一响没有效果；只要格子是空的，仍然可以放。') + '</span>';
       if (lost) info += '<br><span class="warn">这一响会熄 ' + lost + ' 盏灯</span>';
       if (over) info += ' <span class="warn">— 灯会全灭</span>';
       prevInfo = '<div class="preview-info" id="previewInfo">' + info + '</div>';
@@ -830,18 +847,23 @@
           ? '刚守住 <b>第 ' + hudStage + ' 关</b> · 选奖励'
           : ('本关目标 <b>' + hudTarget + '</b> 福气 · 还剩 <b>' + G.remainingShots(S.run) + '</b> 响')) + '</div>' +
         (S.run.ascension ? '<div class="side-note-asc">' + esc(ascensionLabel(S.run.ascension)) + ' · ' + esc(ASCENSION_DESC[S.run.ascension]) + '</div>' : '') +
-        '<ul><li>点空格先预览，再点一次或按「确认放炮」。</li><li>点炮串上的任意一门炮，看效果和附魔。</li><li>奖励卡先看效果，再按确认。</li>' + (st.ring.length > 6 ? '<li>炮串变长后，左右拖动炮串框查看后面。</li>' : '') + '<li>完全被挡的格不能放；点它会说明原因。</li></ul></div>';
+        '<ul><li>点空格先预览，再点一次或按「确认放炮」。</li><li>点炮串上的任意一门炮，看效果和附魔。</li><li>奖励卡先看效果，再按确认。</li>' + (st.ring.length > 6 ? '<li>炮串变长后，左右拖动炮串框查看后面。</li>' : '') + '<li>只要格子是空的就能放；没有效果也可以放。</li></ul></div>';
     }
     var stageMode = (S.mode === 'stage' || S.mode === 'year');
     var gameCls = 'screen game-screen active' + (showSheet ? ' reward-open' : '') + (stageMode ? ' stage-mode' : '');
     var canConfirm = S.mode === 'preview' && !!pv;
-    var stage = hudStage, year = G.yearOf(stage);
+    var stage = hudStage;
+    // 炮串是后期最大的 DOM：只有炮/附魔真的变化时才重建，其余时候只切换当前/下一位高亮。
+    var oldRing = document.querySelector('#screen-game .ring-frame');
+    var newRingKey = ringKeyOf(st);
+    var reuseRing = !!(oldRing && S.ringKey === newRingKey);
+    if (reuseRing) oldRing.parentNode.removeChild(oldRing);
     document.getElementById('screen-game').className = gameCls;
     document.getElementById('screen-game').innerHTML =
       '<div class="game-decor" aria-hidden="true"><img src="assets/art/house.svg" alt=""></div>' +
       '<div class="gtop"><div class="grow grow1">' +
       '<button type="button" class="icon-btn ghome-seal" data-action="goHome" aria-label="回首页">响</button>' +
-      '<div class="gtitle"><span class="gyear">第 ' + year + ' 年</span><span class="gstage">第 ' + stage + ' 关</span><small>一响守岁 · 每 5 关为一年' + (S.run.ascension ? ' · ' + esc(ascensionLabel(S.run.ascension)) : '') + '</small></div>' +
+      '<div class="gtitle"><span class="gstage">第 ' + stage + ' 关</span><small>一响守岁' + (S.run.ascension ? ' · ' + esc(ascensionLabel(S.run.ascension)) : '') + '</small></div>' +
       '<div class="gnav"><button type="button" class="icon-btn" data-action="openSave" aria-label="种子与存档">存</button><button type="button" class="icon-btn" data-action="openAnimSettings" aria-label="动画速度">速</button><button type="button" class="icon-btn" data-action="toggleSound" aria-label="声音">' + (S.settings.sound ? '♪' : '×') + '</button><button type="button" class="icon-btn" data-action="restart" aria-label="重开">↻</button></div></div>' +
       '<div class="gstats"><span class="gstat lamps" aria-label="' + (st.maxLamps || G.maxLampsFor(st.ascension)) + ' 盏灯">' + lampsHTML(st.lamps, st.maxLamps || G.maxLampsFor(st.ascension)) + '</span>' +
       '<span class="gstat stage-target"><small>本关福气</small><b>' + hudGain + '</b><i>/' + hudTarget + '</i></span>' +
@@ -849,12 +871,16 @@
         ? '<span class="gstat shots-left"><small>选</small><b>奖励</b></span>'
         : '<span class="gstat shots-left"><small>剩</small><b>' + G.remainingShots(st) + '</b><small>响</small></span>') +
       '<span class="gstat best-stage"><small>最远</small><b>' + (S.meta.bestStage || '—') + '</b><small>关</small></span></div></div>' +
-      '<div class="ring-frame" aria-label="炮串，左右拖动查看全部"><div class="ring-row">' + renderRing(st) + '</div></div>' +
+      '<div class="ring-frame" id="ringMount" aria-label="炮串，左右拖动查看全部">' + (reuseRing ? '' : '<div class="ring-row">' + renderRing(st) + '</div>') + '</div>' +
       '<div class="board-shell"><div class="board" id="board">' + renderBoardCells(st, pv, rec) + '</div></div>' +
       tutHtml + prevInfo + sideNote +
       '<div class="bottom-bar"><button type="button" class="btn ghost desk-restart" data-action="restart">重开本局</button><button type="button" class="btn ghost" data-action="cancelShot"' + (canConfirm ? '' : ' disabled') + '>取消</button>' +
       '<button type="button" class="btn primary" data-action="confirmShot"' + (canConfirm ? '' : ' disabled') + '>确认放炮</button></div>' +
       (showSheet ? renderReward() : '');
+    if (reuseRing) {
+      var mount = document.getElementById('ringMount');
+      if (mount) { mount.replaceWith(oldRing); syncRingClasses(oldRing, st); }
+    } else S.ringKey = newRingKey;
     if (pv) setTimeout(function () { drawPreviewArrows(pv); }, 0);
   }
   function drawPreviewArrows(pv) {
@@ -905,16 +931,6 @@
     if (S.mode === 'preview') S.mode = 'idle';
     if (renderNow !== false) render();
   }
-  function blockedReasonText(events) {
-    var parts = [], seen = {};
-    (events || []).forEach(function (e) {
-      if (e.type !== 'blocked') return;
-      var t = e.method === 'pull' ? '拉不动' : (e.method === 'slide' ? '滑不动' : (e.method === 'remove' ? '清不掉' : '推不动'));
-      if (e.method === 'pull' && e.reason === 'edge') t = '拉到边上';
-      if (!seen[t]) { seen[t] = 1; parts.push(t); }
-    });
-    return '这一格放不了：' + (parts.length ? '有年兽' + parts.join('、') : '会被挡住') + '，整响什么都不会发生。';
-  }
   function settleDeadlock() {
     if (!S.run || S.screen !== 'game' || S.mode !== 'idle' || S.run.result || S.run.offer) return [];
     var events = G.resolveDeadlock(S.run);
@@ -924,7 +940,6 @@
   function announceDeadlock(events) {
     if (!events || !events.length || !S.run || S.run.result) return;
     if (events.some(function (e) { return e.type === 'clear' && e.reason === 'crowded'; })) queueNotice({ icon: '挤', text: '棋盘全是年兽：熄一盏灯，拿走中间的怪。' });
-    else if (events.some(function (e) { return e.type === 'lampLost' && e.reason === 'stuck'; })) queueNotice({ icon: '挡', text: '所有空格都被挡住：熄一盏灯，接下来可以放被挡的格子。' });
   }
   function selectPreview(cell) {
     if (!S.run || S.run.offer || S.run.result || S.mode === 'anim' || S.mode === 'stage' || S.mode === 'year') return;
@@ -932,10 +947,6 @@
     if (S.preview && S.preview.cell === cell) { confirmShot(); return; }
     var p = G.preview(S.run, cell);
     if (!p || !p.events) return;
-    if (!G.shotAllowed(p.events) && !S.run.allowBlocked) {
-      toast(blockedReasonText(p.events), 2400);
-      return;
-    }
     S.preview = { cell: cell, state: p.state, events: p.events };
     S.mode = 'preview';
     SND.play('click');
@@ -947,10 +958,10 @@
   }
   function performShot(cell) {
     if (!S.run || S.run.offer || S.run.result || S.run.board[cell] !== 0) return;
-    var before = G.cloneForStep(S.run), wasAllowed = !!S.run.allowBlocked;
+    var before = G.cloneForStep(S.run);
     var events = G.step(S.run, cell);
-    if (!events || (events.some(function (e) { return e.type === 'blocked'; }) && !G.shotHasEffect(events) && !wasAllowed)) {
-      S.run = before; toast(blockedReasonText(events || []), 2400); render(); return;
+    if (!events || events.some(function (e) { return e.type === 'blocked' && (e.reason === 'cell' || e.reason === 'offer' || e.reason === 'gameover'); })) {
+      S.run = before; toast('这一格现在不能放。', 1800); render(); return;
     }
     try { if (S.userGestured && navigator.vibrate) navigator.vibrate(10); } catch (e) {}
     S.preview = null; S.pendingChoice = null; S.mode = 'anim'; S.animBase = before;
@@ -1014,9 +1025,9 @@
     else nextPhase();
   }
   function yearChangeText(completed) {
-    if (completed < 7) return '下一年：第 7 关起奇数关会多来一只年兽；每关目标 4×关数，没有上限。';
-    if (completed < 14) return '下一年：第 14 关起每响会来 3 只年兽；每关目标 4×关数，没有上限。';
-    return '下一年：每响 3 只年兽已就位；目标继续 4×关数。';
+    if (completed < 7) return '继续守：第 7 关起奇数关会多来一只年兽；每关目标每 5 关提速翻倍，没有上限。';
+    if (completed < 14) return '继续守：第 14 关起每响会来 3 只年兽；每关目标每 5 关提速翻倍，没有上限。';
+    return '继续守：每响 3 只年兽已就位；目标继续每 5 关提速翻倍。';
   }
 
   /* ---------- 奖励 ---------- */
@@ -1340,7 +1351,7 @@
     var html = '';
     if (kind === 'cracker') {
       var d = CR.defs[id], seen = S.meta.seenCrackers[id]; if (!seen) return;
-      html = '<div class="detail-head">' + crackerIcon(id) + '<div><h2>' + esc(d.name) + '</h2><div class="detail-sub">' + CR.rarityLabel[d.rarity] + ' · 用过 ' + (S.meta.crackerUses[id] || 0) + ' 次 · 模拟参考 ' + (d.rate >= 0 ? '+' : '') + d.rate + '</div></div></div>' +
+      html = '<div class="detail-head">' + crackerIcon(id) + '<div><h2>' + esc(d.name) + '</h2><div class="detail-sub">' + CR.rarityLabel[d.rarity] + ' · 用过 ' + (S.meta.crackerUses[id] || 0) + ' 次</div></div></div>' +
         '<div class="detail-desc">' + esc(d.desc) + '</div>' + rangeGrid(id) +
         '<div class="detail-note">图示从爆点开始的作用点示意；实际以棋盘边界、等级与当时局面为准。' + (id === 'yingzi' ? ' 影子炮默认重放摔炮。' : '') + '</div>';
     } else if (kind === 'charm') {
@@ -1366,11 +1377,11 @@
     if (!S.run || !S.run.result) { S.screen = 'home'; render(); return; }
     var r = S.run.result;
     var isRestart = r.reason === 'restart';
-    var reason = isRestart ? '你选择了重开，这一夜按失败结算，提前收灯。' : (r.reason === 'crowded' ? '年兽把棋盘挤满，最后一盏灯也灭了。' : (r.reason === 'stuck' ? '所有空格都被挡住，最后一盏灯也灭了。' : '这一关的福气没达到目标，最后一盏灯灭了。'));
+    var reason = isRestart ? '你选择了重开，这一夜按失败结算，提前收灯。' : (r.reason === 'crowded' ? '年兽把棋盘挤满，最后一盏灯也灭了。' : '这一关的福气没达到目标，最后一盏灯灭了。');
     var ring = (S.run.ring || []).map(function (x) { return crackerIcon(x.id); }).join('');
     document.getElementById('screen-end').innerHTML =
       '<div class="end-card">' +
-      '<div class="end-kicker">' + (isRestart ? '失败结算 · 中途重开' : '收灯 · 2027') + '</div>' +
+      '<div class="end-kicker">' + (isRestart ? '失败结算 · 中途重开' : '收灯 · 2027') + ' · ' + esc(ascensionLabel(S.run.ascension || 0)) + '</div>' +
       '<div class="end-head"><div><h2>这一夜，守到这里</h2><p class="end-reason">' + esc(reason) + '</p></div><img class="end-beast" src="assets/art/xi.svg" alt=""></div>' +
       '<div class="end-big"><b>' + r.stage + '</b><span>守到第几关</span></div>' +
       '<div class="end-date">' + esc((S.run.mode === 'daily' ? '今日守岁 · ' : '守岁夜 · ') + dateCN(S.run.date || todayBeijing())) + '</div>' +
@@ -1389,7 +1400,7 @@
     var r = S.run.result;
     var ring = (S.run.ring || []).map(function (x) { return CR.defs[x.id] ? CR.defs[x.id].short : '?'; }).join(' · ');
     var text = '一响守岁 · ' + dateCN(S.run.date || todayBeijing()) + '\n' +
-      '守到第 ' + r.stage + ' 关 · 第 ' + r.shots + ' 响\n' +
+      '守到第 ' + r.stage + ' 关 · 第 ' + r.shots + ' 响 · ' + ascensionLabel(S.run.ascension || 0) + '\n' +
       '福气 ' + r.fortune + ' · 最强一响 ' + r.maxShot + '\n' +
       '炮串 ' + ring + '\n' + (location.href.split('#')[0]);
     function done(ok) { toast(ok ? '已复制这一夜，可以去分享了。' : '复制不了，请手动选中这局文字。', 1800); }

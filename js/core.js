@@ -33,12 +33,18 @@
   function nbh(cell, dx, dy) { var x = xOf(cell) + dx, y = yOf(cell) + dy; return inBoard(x, y) ? cellOf(x, y) : -1; }
   function sign(v) { return v > 0 ? 1 : (v < 0 ? -1 : 0); }
   function levelFortune(level) { return Math.pow(C.fortuneBase, level - 1); }
-  // 合并加分：加“被升级后那只年兽”的推出分数，而不是旧的 2^(新等级-1)。
+  // 合并加分：按参与合成的较低等级算（同级相撞即原等级）；升华多升的等级不额外加分。
   function mergeFortune(level) { return levelFortune(level); }
   function mergeNextLevel(ctx, fromLevel) {
     return Math.min(C.maxLevel, fromLevel + (has(ctx.charms, 'shenghua') ? 2 : 1));
   }
-  function stageGoal(stage, ascension) { return Math.round((C.goalBase + C.goalPerStage * stage) * ((ascension || 0) >= 1 ? C.ascensionGoalMult : 1)); }
+  function stageGoal(stage, ascension) {
+    var n = Math.max(1, stage || 1);
+    var block = C.goalBlock || 5, mult = C.goalBlockMult || 2;
+    var k = Math.floor((n - 1) / block), r = (n - 1) % block;
+    var base = (C.goalBase || 0) + C.goalPerStage * (Math.pow(mult, k) * (r + block + 1) - block);
+    return Math.round(base * ((ascension || 0) >= 1 ? C.ascensionGoalMult : 1));
+  }
   function ringMaxFor(ascension) { return Infinity; }
   function shotsPerStageFor(ascension) { return (ascension || 0) >= 2 ? C.ascensionShotsPerStage : C.shotsPerStage; }
   function maxLampsFor(ascension) { return (ascension || 0) >= 4 ? C.ascensionLamps : C.maxLamps; }
@@ -171,7 +177,7 @@
   }
   function recordExit(ctx, o) {
     var amount = exitFortune(ctx, o.level);
-    if (has(ctx.charms, 'zhenzhai') && o.level >= 2) amount += 5;
+    if (has(ctx.charms, 'zhenzhai') && o.level >= 2) amount += 4;
     addScore(ctx, amount);
     ctx.exitAmountTotal = (ctx.exitAmountTotal || 0) + amount;
     ctx.totalExits++;
@@ -192,7 +198,7 @@
   function recordMerge(ctx, o) {
     var newLevel = Math.min(C.maxLevel, o.level);
     if (newLevel > (ctx.state.maxMerged || 0)) ctx.state.maxMerged = newLevel;
-    var base = mergeFortune(newLevel);
+    var base = mergeFortune(o.fromLevel);
     if (base > 0) addScore(ctx, base);
     ctx.events.push({ type: 'merge', from: o.from, cell: o.cell, fromLevel: o.fromLevel, level: newLevel, amount: base, path: o.path || [o.from, o.cell], method: o.method, source: ctx.source, seq: mark(ctx) });
     ctx.mergeCount++;
@@ -647,6 +653,26 @@
     ctx.rowColTowardBlast = function () { moveTowardBlast(ctx, rowColCells(ctx)); };
     ctx.orthTowardBlast = function () { moveTowardBlast(ctx, cellsFromOffsets(ctx, ORTH)); };
     ctx.swapOrth = function () { swapOrth(ctx); };
+    ctx.shuaihe = function () {
+      var start = ctx.events.length;
+      ctx.pushOffsets([[-1, 0], [1, 0]], { far: true });
+      var count = 0;
+      (ctx.state.ring || []).forEach(function (r) { if (r.id === 'shuai') count++; });
+      if (!count) return;
+      var value = 0;
+      for (var i = start; i < ctx.events.length; i++) {
+        var e = ctx.events[i];
+        if ((e.type === 'move' || e.type === 'merge' || e.type === 'exit') && e.method === 'push') {
+          var lv = e.type === 'merge' ? e.fromLevel : e.level;
+          if (lv) value += levelFortune(lv);
+        }
+      }
+      if (value > 0) {
+        var extra = value * count;
+        addScore(ctx, extra);
+        ctx.events.push({ type: 'bonus', id: 'shuaihe', amount: extra });
+      }
+    };
     ctx.rowReverse = function () { reverseRow(ctx); };
     ctx.rowShiftLeft = function () { shiftRowLeft(ctx); };
     ctx.boardShiftRight = function () { shiftBoardRight(ctx); };
@@ -671,9 +697,8 @@
       return false;
     });
   }
-  function shotAllowed(events) {
-    return !(events || []).some(function (e) { return e.type === 'blocked'; }) || shotHasEffect(events);
-  }
+  // 只要格子是空的就能放炮；这一响有没有效果不影响能不能放。
+  function shotAllowed() { return true; }
   function crowdPenalty(state, events, shotNo) {
     state.lamps = Math.max(0, (state.lamps || 0) - 1);
     events.push({ type: 'lampLost', reason: 'crowded', lamps: state.lamps });
@@ -692,18 +717,8 @@
   function resolveDeadlock(state) {
     var events = [];
     if (!isPlaying(state)) return events;
-    var empties = emptyCells(state.board);
-    if (!empties.length) return crowdPenalty(state, events, state.turn);
-    if (state.allowBlocked) return events;
-    var legal = false;
-    for (var i = 0; i < empties.length; i++) {
-      if (shotAllowed(preview(state, empties[i]).events)) { legal = true; break; }
-    }
-    if (legal) return events;
-    state.allowBlocked = true;
-    state.lamps = Math.max(0, (state.lamps || 0) - 1);
-    events.push({ type: 'lampLost', reason: 'stuck', lamps: state.lamps });
-    if (state.lamps <= 0) { state.lamps = 0; fail(state, events, 'stuck', state.turn); }
+    // 有空格就能放；只有棋盘真正全满时才触发熄灯与拿掉中间年兽。
+    if (!emptyCells(state.board).length) return crowdPenalty(state, events, state.turn);
     return events;
   }
   function step(state, cell) {
@@ -753,25 +768,21 @@
     }
 
     ctx.source = 'charm'; ctx.charms = currentCharms; ctx.effectActive = false; ctx.reachBonus = 0; ctx.blast = cell;
-    if (has(currentCharms, 'shaodai')) ctx.removeLowestOffsets(ORTH, 'shaodai');
+    if (has(currentCharms, 'shaodai')) ctx.removeLowestOffsets(SURROUND, 'shaodai');
     if (has(currentCharms, 'qubian')) ctx.removeLowestOuter('qubian');
-    if (has(currentCharms, 'tuanyuan')) ctx.pairOffsets(ORTH, 'tuanyuan');
+    if (has(currentCharms, 'tuanyuan')) ctx.pairOffsets(SURROUND, 'tuanyuan');
     if (has(currentCharms, 'xuanfeng')) ctx.rotateSurroundTimes(1);
-    if (has(currentCharms, 'cuishu')) {
-      ctx.upgradeLowestOffsets(ORTH);
-      addScore(ctx, 4); events.push({ type: 'bonus', id: 'cuishu', amount: 4 });
-    }
+    if (has(currentCharms, 'cuishu')) ctx.upgradeLowestOffsets(SURROUND);
     if (has(currentCharms, 'kaihua') && ctx.totalExits > 0) ctx.pushOffsets(DIAG, { far: true });
 
     ctx.source = 'main'; ctx.charms = currentCharms; ctx.effectActive = false;
-    if (mirrorUsed) { addScore(ctx, 4); events.push({ type: 'bonus', id: 'jingxiang', amount: 4 }); }
     if (has(currentCharms, 'yasui') && ctx.mainExits >= 2) {
       addScore(ctx, 10); events.push({ type: 'bonus', id: 'yasui', amount: 10 });
     }
     if (has(currentCharms, 'shengcai') && ctx.totalExits > 0) {
       var sc = 3 * ctx.totalExits; addScore(ctx, sc); events.push({ type: 'bonus', id: 'shengcai', amount: sc });
     }
-    if (has(currentCharms, 'zhaocai')) { addScore(ctx, 2); events.push({ type: 'bonus', id: 'zhaocai', amount: 2 }); }
+    if (has(currentCharms, 'zhaocai')) { addScore(ctx, 4); events.push({ type: 'bonus', id: 'zhaocai', amount: 4 }); }
     if (has(currentCharms, 'kaimenhong') && shotNo % shotsPerStage === 1) { addScore(ctx, 12); events.push({ type: 'bonus', id: 'kaimenhong', amount: 12 }); }
     if (has(currentCharms, 'yazhou') && shotNo % shotsPerStage === 0) { addScore(ctx, 12); events.push({ type: 'bonus', id: 'yazhou', amount: 12 }); }
     if (has(currentCharms, 'huili') && ctx.mergeCount > 0) {
@@ -786,6 +797,10 @@
       var beasts = 0; for (var bi = 0; bi < N; bi++) if (state.board[bi]) beasts++;
       var rq = Math.floor(beasts / 4);
       if (rq > 0) { addScore(ctx, rq); events.push({ type: 'bonus', id: 'renqi', amount: rq }); }
+    }
+    if (has(currentCharms, 'pusu') && !(state.ring || []).some(function (r) { return r.id === 'shuai'; })) {
+      var pusuExtra = ctx.fortuneGain;
+      if (pusuExtra > 0) { addScore(ctx, pusuExtra); events.push({ type: 'bonus', id: 'pusu', amount: pusuExtra }); }
     }
     events.push({ type: 'gain', amount: ctx.fortuneGain, total: state.score, exits: ctx.totalExits, mainExits: ctx.mainExits, mirrorExits: ctx.mirrorExits });
     state.stats.maxShot = Math.max(state.stats.maxShot || 0, ctx.fortuneGain);
