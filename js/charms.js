@@ -16,7 +16,7 @@
     xuanfeng: { id: 'xuanfeng', name: '旋风', rarity: 'common', rate: 2.4, short: '旋', color: '#9ac6d8', desc: '响后周围八格转一位' },
     shengcai: { id: 'shengcai', name: '生财', rarity: 'rare', rate: 2.1, short: '财', color: '#f6d57a', desc: '每离场一只 +3' },
     qubian: { id: 'qubian', name: '驱边', rarity: 'legend', rate: 2.3, short: '驱', color: '#b7d6ff', desc: '响后让外圈所有最低级离场' },
-    pusu: { id: 'pusu', name: '朴素', rarity: 'rare', rate: 2.8, short: '朴', color: '#c9d6a4', desc: '炮串里没有摔炮时，本炮获得的分数倍数 +1' },
+    pusu: { id: 'pusu', name: '朴素', rarity: 'rare', rate: 2.8, short: '朴', color: '#c9d6a4', desc: '炮串里每有一门摔炮，本炮获得的分数倍数 +1' },
 
     /* ---------- 常见 10 ---------- */
     fuzi: { id: 'fuzi', name: '福字', rarity: 'legend', rate: 1.8, short: '福', color: '#ff8f73', desc: '离场福气翻倍' },

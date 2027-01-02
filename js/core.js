@@ -798,9 +798,14 @@
       var rq = Math.floor(beasts / 4);
       if (rq > 0) { addScore(ctx, rq); events.push({ type: 'bonus', id: 'renqi', amount: rq }); }
     }
-    if (has(currentCharms, 'pusu') && !(state.ring || []).some(function (r) { return r.id === 'shuai'; })) {
-      var pusuExtra = ctx.fortuneGain;
-      if (pusuExtra > 0) { addScore(ctx, pusuExtra); events.push({ type: 'bonus', id: 'pusu', amount: pusuExtra }); }
+    if (has(currentCharms, 'pusu')) {
+      var shuaiCount = 0;
+      (state.ring || []).forEach(function (r) { if (r.id === 'shuai') shuaiCount++; });
+      var pusuExtra = ctx.fortuneGain * shuaiCount;
+      if (pusuExtra > 0) {
+        addScore(ctx, pusuExtra);
+        events.push({ type: 'bonus', id: 'pusu', amount: pusuExtra, mult: shuaiCount + 1 });
+      }
     }
     events.push({ type: 'gain', amount: ctx.fortuneGain, total: state.score, exits: ctx.totalExits, mainExits: ctx.mainExits, mirrorExits: ctx.mirrorExits });
     state.stats.maxShot = Math.max(state.stats.maxShot || 0, ctx.fortuneGain);

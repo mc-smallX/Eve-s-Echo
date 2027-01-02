@@ -4,7 +4,7 @@
   "games": 60,
   "baselineRate": 43.3,
   "highThreshold": 83.3,
-  "seconds": "9.3",
+  "seconds": "23.0",
   "results": [
     {
       "kind": "cracker",
@@ -14,7 +14,7 @@
       "pass": 20,
       "oldRate": 6.1,
       "markedHigh": false,
-      "seconds": "0.2"
+      "seconds": "0.3"
     },
     {
       "kind": "cracker",
@@ -24,7 +24,7 @@
       "pass": 33,
       "oldRate": 5.4,
       "markedHigh": false,
-      "seconds": "0.2"
+      "seconds": "0.4"
     },
     {
       "kind": "cracker",
@@ -34,7 +34,7 @@
       "pass": 51,
       "oldRate": 5.2,
       "markedHigh": true,
-      "seconds": "0.2"
+      "seconds": "0.6"
     },
     {
       "kind": "cracker",
@@ -44,7 +44,7 @@
       "pass": 41,
       "oldRate": 5,
       "markedHigh": false,
-      "seconds": "0.2"
+      "seconds": "0.4"
     },
     {
       "kind": "cracker",
@@ -54,7 +54,7 @@
       "pass": 59,
       "oldRate": 4.4,
       "markedHigh": true,
-      "seconds": "0.2"
+      "seconds": "0.4"
     },
     {
       "kind": "cracker",
@@ -64,7 +64,7 @@
       "pass": 47,
       "oldRate": 3.6,
       "markedHigh": false,
-      "seconds": "0.2"
+      "seconds": "0.4"
     },
     {
       "kind": "cracker",
@@ -74,7 +74,7 @@
       "pass": 29,
       "oldRate": 5,
       "markedHigh": false,
-      "seconds": "0.2"
+      "seconds": "0.4"
     },
     {
       "kind": "cracker",
@@ -84,7 +84,7 @@
       "pass": 48,
       "oldRate": 4.5,
       "markedHigh": false,
-      "seconds": "0.2"
+      "seconds": "0.3"
     },
     {
       "kind": "cracker",
@@ -94,7 +94,7 @@
       "pass": 57,
       "oldRate": 3.1,
       "markedHigh": true,
-      "seconds": "0.2"
+      "seconds": "0.4"
     },
     {
       "kind": "cracker",
@@ -104,7 +104,7 @@
       "pass": 28,
       "oldRate": 3.1,
       "markedHigh": false,
-      "seconds": "0.2"
+      "seconds": "0.4"
     },
     {
       "kind": "cracker",
@@ -114,7 +114,7 @@
       "pass": 10,
       "oldRate": 3.2,
       "markedHigh": false,
-      "seconds": "0.1"
+      "seconds": "0.4"
     },
     {
       "kind": "cracker",
@@ -124,7 +124,7 @@
       "pass": 12,
       "oldRate": 2.9,
       "markedHigh": false,
-      "seconds": "0.2"
+      "seconds": "0.5"
     },
     {
       "kind": "cracker",
@@ -134,7 +134,7 @@
       "pass": 3,
       "oldRate": 2.9,
       "markedHigh": false,
-      "seconds": "0.2"
+      "seconds": "0.4"
     },
     {
       "kind": "cracker",
@@ -144,7 +144,7 @@
       "pass": 47,
       "oldRate": 2.4,
       "markedHigh": false,
-      "seconds": "0.2"
+      "seconds": "0.3"
     },
     {
       "kind": "cracker",
@@ -154,7 +154,7 @@
       "pass": 44,
       "oldRate": 2.1,
       "markedHigh": false,
-      "seconds": "0.1"
+      "seconds": "0.4"
     },
     {
       "kind": "cracker",
@@ -164,7 +164,7 @@
       "pass": 42,
       "oldRate": 1.9,
       "markedHigh": false,
-      "seconds": "0.1"
+      "seconds": "0.2"
     },
     {
       "kind": "cracker",
@@ -174,7 +174,7 @@
       "pass": 17,
       "oldRate": 1.6,
       "markedHigh": false,
-      "seconds": "0.2"
+      "seconds": "0.5"
     },
     {
       "kind": "cracker",
@@ -184,7 +184,7 @@
       "pass": 4,
       "oldRate": 1.5,
       "markedHigh": false,
-      "seconds": "0.2"
+      "seconds": "0.4"
     },
     {
       "kind": "cracker",
@@ -194,7 +194,7 @@
       "pass": 29,
       "oldRate": 1.4,
       "markedHigh": false,
-      "seconds": "0.2"
+      "seconds": "0.5"
     },
     {
       "kind": "cracker",
@@ -204,7 +204,7 @@
       "pass": 20,
       "oldRate": 1.2,
       "markedHigh": false,
-      "seconds": "0.1"
+      "seconds": "0.4"
     },
     {
       "kind": "cracker",
@@ -214,7 +214,7 @@
       "pass": 28,
       "oldRate": 0.2,
       "markedHigh": false,
-      "seconds": "0.1"
+      "seconds": "0.5"
     },
     {
       "kind": "cracker",
@@ -224,7 +224,7 @@
       "pass": 35,
       "oldRate": 0.3,
       "markedHigh": false,
-      "seconds": "0.2"
+      "seconds": "0.5"
     },
     {
       "kind": "cracker",
@@ -234,7 +234,7 @@
       "pass": 15,
       "oldRate": 0.5,
       "markedHigh": false,
-      "seconds": "0.2"
+      "seconds": "0.4"
     },
     {
       "kind": "cracker",
@@ -244,7 +244,7 @@
       "pass": 19,
       "oldRate": 0.6,
       "markedHigh": false,
-      "seconds": "0.1"
+      "seconds": "0.4"
     },
     {
       "kind": "cracker",
@@ -254,7 +254,7 @@
       "pass": 28,
       "oldRate": 0.4,
       "markedHigh": false,
-      "seconds": "0.1"
+      "seconds": "0.3"
     },
     {
       "kind": "cracker",
@@ -264,7 +264,7 @@
       "pass": 39,
       "oldRate": 0.1,
       "markedHigh": false,
-      "seconds": "0.1"
+      "seconds": "0.5"
     },
     {
       "kind": "cracker",
@@ -274,7 +274,7 @@
       "pass": 29,
       "oldRate": 0.2,
       "markedHigh": false,
-      "seconds": "0.1"
+      "seconds": "0.5"
     },
     {
       "kind": "cracker",
@@ -284,7 +284,7 @@
       "pass": 27,
       "oldRate": 0.3,
       "markedHigh": false,
-      "seconds": "0.2"
+      "seconds": "0.5"
     },
     {
       "kind": "cracker",
@@ -294,7 +294,7 @@
       "pass": 28,
       "oldRate": 0.5,
       "markedHigh": false,
-      "seconds": "0.1"
+      "seconds": "0.4"
     },
     {
       "kind": "cracker",
@@ -304,7 +304,7 @@
       "pass": 8,
       "oldRate": -2,
       "markedHigh": false,
-      "seconds": "0.1"
+      "seconds": "0.2"
     },
     {
       "kind": "charm",
@@ -314,7 +314,7 @@
       "pass": 3,
       "oldRate": 5.3,
       "markedHigh": false,
-      "seconds": "0.2"
+      "seconds": "0.5"
     },
     {
       "kind": "charm",
@@ -324,7 +324,7 @@
       "pass": 44,
       "oldRate": 4.3,
       "markedHigh": false,
-      "seconds": "0.1"
+      "seconds": "0.5"
     },
     {
       "kind": "charm",
@@ -334,7 +334,7 @@
       "pass": 60,
       "oldRate": 4.4,
       "markedHigh": true,
-      "seconds": "0.2"
+      "seconds": "0.6"
     },
     {
       "kind": "charm",
@@ -344,7 +344,7 @@
       "pass": 26,
       "oldRate": 4,
       "markedHigh": false,
-      "seconds": "0.1"
+      "seconds": "0.4"
     },
     {
       "kind": "charm",
@@ -354,7 +354,7 @@
       "pass": 48,
       "oldRate": 4,
       "markedHigh": false,
-      "seconds": "0.2"
+      "seconds": "0.6"
     },
     {
       "kind": "charm",
@@ -364,7 +364,7 @@
       "pass": 42,
       "oldRate": 2.9,
       "markedHigh": false,
-      "seconds": "0.2"
+      "seconds": "0.4"
     },
     {
       "kind": "charm",
@@ -374,7 +374,7 @@
       "pass": 51,
       "oldRate": 2.6,
       "markedHigh": true,
-      "seconds": "0.1"
+      "seconds": "0.3"
     },
     {
       "kind": "charm",
@@ -384,7 +384,7 @@
       "pass": 36,
       "oldRate": 2.6,
       "markedHigh": false,
-      "seconds": "0.1"
+      "seconds": "0.3"
     },
     {
       "kind": "charm",
@@ -394,7 +394,7 @@
       "pass": 49,
       "oldRate": 2.4,
       "markedHigh": false,
-      "seconds": "0.2"
+      "seconds": "0.5"
     },
     {
       "kind": "charm",
@@ -404,7 +404,7 @@
       "pass": 38,
       "oldRate": 2.1,
       "markedHigh": false,
-      "seconds": "0.1"
+      "seconds": "0.3"
     },
     {
       "kind": "charm",
@@ -414,17 +414,17 @@
       "pass": 13,
       "oldRate": 2.3,
       "markedHigh": false,
-      "seconds": "0.3"
+      "seconds": "0.6"
     },
     {
       "kind": "charm",
       "id": "pusu",
       "name": "朴素",
-      "rate": 43.3,
-      "pass": 26,
+      "rate": 83.3,
+      "pass": 50,
       "oldRate": 2.8,
-      "markedHigh": false,
-      "seconds": "0.1"
+      "markedHigh": true,
+      "seconds": "0.3"
     },
     {
       "kind": "charm",
@@ -434,7 +434,7 @@
       "pass": 40,
       "oldRate": 1.8,
       "markedHigh": false,
-      "seconds": "0.1"
+      "seconds": "0.3"
     },
     {
       "kind": "charm",
@@ -444,7 +444,7 @@
       "pass": 22,
       "oldRate": 1.8,
       "markedHigh": false,
-      "seconds": "0.1"
+      "seconds": "0.3"
     },
     {
       "kind": "charm",
@@ -454,7 +454,7 @@
       "pass": 48,
       "oldRate": 1.4,
       "markedHigh": false,
-      "seconds": "0.1"
+      "seconds": "0.4"
     },
     {
       "kind": "charm",
@@ -464,7 +464,7 @@
       "pass": 36,
       "oldRate": 1.3,
       "markedHigh": false,
-      "seconds": "0.1"
+      "seconds": "0.3"
     },
     {
       "kind": "charm",
@@ -474,7 +474,7 @@
       "pass": 60,
       "oldRate": 1.2,
       "markedHigh": true,
-      "seconds": "0.2"
+      "seconds": "0.5"
     },
     {
       "kind": "charm",
@@ -484,7 +484,7 @@
       "pass": 33,
       "oldRate": 1.1,
       "markedHigh": false,
-      "seconds": "0.1"
+      "seconds": "0.4"
     },
     {
       "kind": "charm",
@@ -494,7 +494,7 @@
       "pass": 28,
       "oldRate": 1,
       "markedHigh": false,
-      "seconds": "0.1"
+      "seconds": "0.5"
     },
     {
       "kind": "charm",
@@ -504,7 +504,7 @@
       "pass": 40,
       "oldRate": 1,
       "markedHigh": false,
-      "seconds": "0.2"
+      "seconds": "0.4"
     },
     {
       "kind": "charm",
@@ -514,7 +514,7 @@
       "pass": 15,
       "oldRate": 0.8,
       "markedHigh": false,
-      "seconds": "0.1"
+      "seconds": "0.3"
     },
     {
       "kind": "charm",
@@ -524,7 +524,7 @@
       "pass": 37,
       "oldRate": 0.7,
       "markedHigh": false,
-      "seconds": "0.1"
+      "seconds": "0.5"
     },
     {
       "kind": "charm",
@@ -534,7 +534,7 @@
       "pass": 30,
       "oldRate": 0.7,
       "markedHigh": false,
-      "seconds": "0.2"
+      "seconds": "0.5"
     },
     {
       "kind": "charm",
@@ -554,7 +554,7 @@
       "pass": 37,
       "oldRate": 0.4,
       "markedHigh": false,
-      "seconds": "0.2"
+      "seconds": "0.6"
     }
   ]
 }

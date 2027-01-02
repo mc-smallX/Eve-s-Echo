@@ -626,16 +626,21 @@ test('镜像 has no +4 bonus', () => {
   eq(s.score, 0);
 });
 
-test('朴素 doubles the whole shot only while the ring has no 摔炮', () => {
+test('朴素 adds +1 score multiplier for every 摔炮 in the ring', () => {
   let s = S('bee', [[1, 1]], ['pusu']);
   const ev = G.step(s, 7);
-  eq(s.score, 2);
-  ok(ev.some(e => e.type === 'bonus' && e.id === 'pusu' && e.amount === 1));
+  eq(s.score, 1);
+  ok(!ev.some(e => e.type === 'bonus' && e.id === 'pusu'));
   s = S('bee', [[1, 1]], ['pusu']);
   s.ring.push({ id: 'shuai', charms: [] });
   const ev2 = G.step(s, 7);
-  eq(s.score, 1);
-  ok(!ev2.some(e => e.type === 'bonus' && e.id === 'pusu'));
+  eq(s.score, 2);
+  ok(ev2.some(e => e.type === 'bonus' && e.id === 'pusu' && e.amount === 1));
+  s = S('bee', [[1, 1]], ['pusu']);
+  s.ring.push({ id: 'shuai', charms: [] }, { id: 'shuai', charms: [] });
+  const ev3 = G.step(s, 7);
+  eq(s.score, 3);
+  ok(ev3.some(e => e.type === 'bonus' && e.id === 'pusu' && e.amount === 2 && e.mult === 3));
 });
 
 test('摔炮盒 pushes left/right one cell and pays pushed values once per 摔炮 in the ring', () => {
